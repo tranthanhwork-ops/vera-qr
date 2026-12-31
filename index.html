@@ -112,6 +112,37 @@
         .energy-bar-shimmer {
             animation: energyShimmer 2.4s ease-in-out infinite;
         }
+        /* Khóa gọn khung camera / preview ảnh QR CCCD, tránh bị kéo dài dọc trên iPhone */
+        #cccdQrReaderBox {
+            height: 240px !important;
+            max-height: 240px !important;
+            min-height: 240px !important;
+            overflow: hidden !important;
+        }
+        #cccdQrReader {
+            width: 100% !important;
+            height: 240px !important;
+            max-height: 240px !important;
+            border: none !important;
+            overflow: hidden !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        #cccdQrReader video {
+            width: 100% !important;
+            height: 240px !important;
+            max-height: 240px !important;
+            object-fit: cover !important;
+            border-radius: 1rem;
+        }
+        /* Ẩn hoàn toàn canvas/img thừa mà html5-qrcode tự chèn gây kéo dài màn hình */
+        #cccdQrReader canvas,
+        #cccdQrReader img,
+        #cccdQrReader #qr-shaded-region {
+            display: none !important;
+            height: 0 !important;
+            max-height: 0 !important;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -785,8 +816,8 @@
                             <span id="qrScanStatus" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Chưa bật camera</span>
                         </div>
 
-                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 min-h-[220px] flex items-center justify-center border border-slate-200">
-                            <div id="cccdQrReader" class="w-full"></div>
+                        <div id="cccdQrReaderBox" class="relative rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center border border-slate-200">
+                            <div id="cccdQrReader" class="w-full h-full"></div>
                             <div id="cccdQrPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 text-slate-300 pointer-events-none">
                                 <i class="fa-solid fa-camera text-3xl text-[#E6C66A]/80 mb-2"></i>
                                 <p class="text-xs font-semibold">Nhấn "Bật camera quét QR"</p>
@@ -5566,6 +5597,7 @@
         async function scanCccdFromImageFile(event) {
             const file = event.target?.files?.[0];
             if (!file) return;
+            await stopCccdScanner();
             setQrStatus('Đang đọc ảnh...', 'active');
 
             const handleDecoded = (text) => {
@@ -5582,7 +5614,7 @@
             };
 
             try {
-                // Ưu tiên 1: jsQR giải mã trực tiếp trên Canvas (rất tốt với ảnh chụp cận mặt trước CCCD)
+                // Ưu tiên 1: jsQR giải mã trực tiếp trên Canvas (không đụng tới DOM nên không bao giờ bị kéo dài)
                 if (typeof jsQR !== 'undefined') {
                     const imgUrl = URL.createObjectURL(file);
                     const img = await new Promise((resolve, reject) => {
@@ -5592,40 +5624,68 @@
                         i.src = imgUrl;
                     });
 
-                    const maxDim = 1400;
-                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                    const canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+                    const tryDecodeRegion = (sx, sy, sw, sh, targetSize = 1100, boostContrast = false) => {
+                        const scale = Math.min(3.0, targetSize / Math.max(sw, sh));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(sw * scale));
+                        canvas.height = Math.max(1, Math.round(sh * scale));
+                        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                        ctx.imageSmoothingEnabled = false;
+                        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        if (boostContrast) {
+                            const d = imageData.data;
+                            for (let p = 0; p < d.length; p += 4) {
+                                const gray = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+                                const val = gray > 135 ? 255 : 0;
+                                d[p] = d[p + 1] = d[p + 2] = val;
+                            }
+                        }
+                        return jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+                    };
+
+                    const w = img.width;
+                    const h = img.height;
+                    // Thử quét: toàn ảnh + các góc nơi mã QR CCCD thường nằm (kể cả khi ảnh chụp xa/hơi thấp)
+                    const regions = [
+                        [0, 0, w, h, 1400, false],
+                        [Math.round(w * 0.45), Math.round(h * 0.35), Math.round(w * 0.55), Math.round(h * 0.55), 1100, false],
+                        [Math.round(w * 0.45), Math.round(h * 0.35), Math.round(w * 0.55), Math.round(h * 0.55), 1100, true],
+                        [Math.round(w * 0.35), 0, Math.round(w * 0.65), Math.round(h * 0.65), 1100, false],
+                        [Math.round(w * 0.35), 0, Math.round(w * 0.65), Math.round(h * 0.65), 1100, true],
+                        [0, 0, Math.round(w * 0.65), Math.round(h * 0.65), 1100, false]
+                    ];
+
+                    let code = null;
+                    for (const [sx, sy, sw, sh, sz, boost] of regions) {
+                        if (sw <= 0 || sh <= 0) continue;
+                        code = tryDecodeRegion(sx, sy, sw, sh, sz, boost);
+                        if (code && code.data) break;
+                    }
                     URL.revokeObjectURL(imgUrl);
 
                     if (code && code.data) {
                         handleDecoded(code.data);
-                        event.target.value = '';
                         return;
                     }
                 }
 
-                // Ưu tiên 2: html5-qrcode scanFile fallback
+                // Ưu tiên 2: html5-qrcode scanFile fallback (showImage = false để không kéo dài khung)
                 if (typeof Html5Qrcode !== 'undefined') {
                     const tempScanner = new Html5Qrcode('cccdQrReader', {
                         verbose: false,
                         experimentalFeatures: { useBarCodeDetectorIfSupported: true }
                     });
-                    const text = await tempScanner.scanFile(file, true);
+                    const text = await tempScanner.scanFile(file, false);
+                    try { await tempScanner.clear(); } catch {}
                     if (text) {
                         handleDecoded(text);
-                        event.target.value = '';
                         return;
                     }
                 }
 
                 setQrStatus('Không thấy QR', 'error');
-                showToast('Chưa đọc được mã QR trong ảnh. Hãy chụp gần hơn, rõ nét và không bị lóa đèn!', 'error');
+                showToast('Chưa đọc được mã QR trong ảnh. Hãy chụp gần góc trên phải thẻ CCCD hơn và đủ sáng!', 'error');
             } catch (e) {
                 console.warn('scanCccdFromImageFile error:', e);
                 setQrStatus('Không thấy QR', 'error');
