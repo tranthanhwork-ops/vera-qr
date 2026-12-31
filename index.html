@@ -5781,6 +5781,62 @@
             populateResidencySelectors();
         }
 
+        function populateResidencySelectors() {
+            const propSel = document.getElementById('resPropertyId');
+            if (propSel) {
+                const prev = propSel.value;
+                propSel.innerHTML = properties.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+                if (prev && properties.some(p => p.id === prev)) {
+                    propSel.value = prev;
+                }
+            }
+
+            const bkSel = document.getElementById('resBookingId');
+            if (bkSel) {
+                const prev = bkSel.value;
+                const activeBookings = [...bookings]
+                    .filter(b => b.status !== 'cancelled')
+                    .sort((a, b) => (b.checkIn || '').localeCompare(a.checkIn || ''));
+                bkSel.innerHTML = `<option value="">-- Chọn booking --</option>` + activeBookings.map(b => {
+                    const propName = properties.find(p => p.id === b.propertyId)?.name || '';
+                    return `<option value="${escapeHtml(b.id)}">${escapeHtml(b.guestName)} (${escapeHtml(propName)} • ${formatDateVN(b.checkIn)})</option>`;
+                }).join('');
+                if (prev && activeBookings.some(b => b.id === prev)) {
+                    bkSel.value = prev;
+                }
+            }
+        }
+
+        function onResidencyBookingSelect() {
+            const bkId = document.getElementById('resBookingId')?.value;
+            if (!bkId) return;
+            const b = bookings.find(item => item.id === bkId);
+            if (!b) return;
+            const propSel = document.getElementById('resPropertyId');
+            if (propSel && b.propertyId) propSel.value = b.propertyId;
+            const nameEl = document.getElementById('resFullName');
+            if (nameEl && !nameEl.value.trim()) nameEl.value = b.guestName || '';
+            const phoneEl = document.getElementById('resPhone');
+            if (phoneEl && !phoneEl.value.trim()) phoneEl.value = b.guestPhone || '';
+            const ciEl = document.getElementById('resCheckIn');
+            if (ciEl && b.checkIn) ciEl.value = b.checkIn;
+            const coEl = document.getElementById('resCheckOut');
+            if (coEl && b.checkOut) coEl.value = b.checkOut;
+        }
+
+        function openResidencyFromCurrentBooking() {
+            const bkId = document.getElementById('bookingId')?.value;
+            closeBookingModal();
+            switchTab('residency');
+            if (bkId) {
+                const bkSel = document.getElementById('resBookingId');
+                if (bkSel) {
+                    bkSel.value = bkId;
+                    onResidencyBookingSelect();
+                }
+            }
+        }
+
         function buildResidencyClipboardText() {
             const propName = properties.find(p => p.id === document.getElementById('resPropertyId').value)?.name || '';
             return [
