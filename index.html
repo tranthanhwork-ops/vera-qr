@@ -121,8 +121,7 @@
         }
         #cccdQrReader {
             width: 100% !important;
-            height: 240px !important;
-            max-height: 240px !important;
+            height: 100% !important;
             border: none !important;
             overflow: hidden !important;
             padding: 0 !important;
@@ -130,10 +129,8 @@
         }
         #cccdQrReader video {
             width: 100% !important;
-            height: 240px !important;
-            max-height: 240px !important;
+            height: 100% !important;
             object-fit: cover !important;
-            border-radius: 1rem;
         }
         /* Ẩn hoàn toàn canvas/img thừa mà html5-qrcode tự chèn gây kéo dài màn hình */
         #cccdQrReader canvas,
@@ -142,6 +139,23 @@
             display: none !important;
             height: 0 !important;
             max-height: 0 !important;
+        }
+        @keyframes laserScan {
+            0%, 100% { top: 8%; opacity: 0.9; }
+            50% { top: 88%; opacity: 1; }
+        }
+        .scanner-laser-line {
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, #34d399, #6ee7b7, #34d399, transparent);
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.95);
+            border-radius: 999px;
+            animation: laserScan 2.2s ease-in-out infinite;
+        }
+        .scanner-viewfinder-mask {
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58);
         }
     </style>
 </head>
@@ -813,28 +827,17 @@
                                 <i class="fa-solid fa-qrcode text-[#B8892E]"></i>
                                 <span>Quét mã QR CCCD</span>
                             </h3>
-                            <span id="qrScanStatus" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Chưa bật camera</span>
+                            <span id="qrScanStatus" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Sẵn sàng</span>
                         </div>
 
-                        <div id="cccdQrReaderBox" class="relative rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center border border-slate-200">
-                            <div id="cccdQrReader" class="w-full h-full"></div>
-                            <div id="cccdQrPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 text-slate-300 pointer-events-none">
-                                <i class="fa-solid fa-camera text-3xl text-[#E6C66A]/80 mb-2"></i>
-                                <p class="text-xs font-semibold">Nhấn "Bật camera quét QR"</p>
-                                <p class="text-[10px] text-slate-400 mt-0.5">Đưa mã QR ở góc trên bên phải mặt trước CCCD vào khung hình</p>
-                            </div>
-                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Nhấn nút bên dưới để mở <strong>camera toàn màn hình</strong> có khung ngắm laser, hỗ trợ <strong>Zoom 1x/2x</strong> &amp; <strong>Đèn pin</strong> để đọc mã QR CCCD siêu nhanh trên iPhone.
+                        </p>
 
-                        <div class="flex items-center gap-2">
-                            <button type="button" id="btnStartQr" onclick="startCccdScanner()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
-                                <i class="fa-solid fa-camera"></i>
-                                <span>Bật camera quét QR</span>
-                            </button>
-                            <button type="button" id="btnStopQr" onclick="stopCccdScanner()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                                <i class="fa-solid fa-stop"></i>
-                                <span>Tắt</span>
-                            </button>
-                        </div>
+                        <button type="button" onclick="openFullscreenCccdScanner('qr')" class="w-full py-3 rounded-2xl bg-[#0A3832] hover:bg-[#0d463f] text-[#E6C66A] text-sm font-bold flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]">
+                            <i class="fa-solid fa-expand"></i>
+                            <span>Mở camera quét thẻ (Toàn màn hình)</span>
+                        </button>
 
                         <label class="w-full py-2.5 rounded-xl border border-[#C5A059]/50 bg-amber-50/70 hover:bg-amber-100 text-[#0A3832] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition">
                             <i class="fa-solid fa-image text-[#B8892E]"></i>
@@ -1754,67 +1757,67 @@
     <!-- ==================== MODAL: AUDIT LOG (LỊCH SỬ CHỈNH SỬA) ==================== -->
     <div id="auditLogModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-[#062420]/65 backdrop-blur-sm overflow-y-auto">
         <div class="bg-[#fcfaf6] rounded-3xl shadow-2xl border border-[#C5A059]/40 w-full max-w-3xl my-auto modal-animate overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="px-5 sm:px-6 py-4 border-b border-[#C5A059]/30 bg-[#0A3832] text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-9 h-9 rounded-xl bg-white/10 border border-[#E6C66A]/40 text-[#E6C66A] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-clock-rotate-left text-sm"></i>
-                    </span>
-                    <div class="min-w-0">
-                        <h3 class="text-base sm:text-lg font-bold text-white truncate">Lịch sử chỉnh sửa (Audit Log)</h3>
-                        <p class="text-[11px] text-emerald-100/80 truncate">Chỉ dành cho Admin • Ghi lại mọi thao tác thêm, sửa, xóa trên hệ thống</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeAuditLogModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 hover:text-white flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
+    <!-- ==================== FULLSCREEN CCCD / PASSPORT SCANNER OVERLAY ==================== -->
+    <div id="cccdFullscreenModal" class="hidden fixed inset-0 z-[90] bg-black flex flex-col select-none">
+        <!-- Camera Video Layer -->
+        <div id="cccdQrReader" class="absolute inset-0 w-full h-full"></div>
+
+        <!-- Dark Overlay + Viewfinder Cutout -->
+        <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center px-6">
+            <div id="scannerViewfinder" class="relative w-64 h-64 rounded-3xl scanner-viewfinder-mask transition-all duration-300">
+                <!-- 4 Emerald Corner Brackets -->
+                <div class="absolute -top-0.5 -left-0.5 w-8 h-8 border-t-4 border-l-4 border-emerald-400 rounded-tl-2xl"></div>
+                <div class="absolute -top-0.5 -right-0.5 w-8 h-8 border-t-4 border-r-4 border-emerald-400 rounded-tr-2xl"></div>
+                <div class="absolute -bottom-0.5 -left-0.5 w-8 h-8 border-b-4 border-l-4 border-emerald-400 rounded-bl-2xl"></div>
+                <div class="absolute -bottom-0.5 -right-0.5 w-8 h-8 border-b-4 border-r-4 border-emerald-400 rounded-br-2xl"></div>
+                <!-- Animated Laser Line -->
+                <div class="scanner-laser-line"></div>
+            </div>
+            <div class="mt-5 text-center space-y-1 max-w-xs drop-shadow">
+                <p id="scannerGuideTitle" class="text-white text-sm font-bold">Đưa mã QR ở mặt trước CCCD vào khung</p>
+                <p id="scannerGuideSub" class="text-white/80 text-xs leading-relaxed">Giữ máy cách thẻ 10–15 cm. Đọc được là tự điền form, không cần bấm.</p>
+            </div>
+        </div>
+
+        <!-- Top Controls (Close & Torch) -->
+        <div class="relative z-10 flex items-center justify-between px-4 pt-safe-top" style="padding-top: max(1rem, env(safe-area-inset-top));">
+            <button type="button" onclick="closeFullscreenCccdScanner()" class="w-10 h-10 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center border border-white/15 active:scale-95 transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <span class="text-white font-bold text-sm tracking-wide drop-shadow">Quét thẻ của khách</span>
+            <button type="button" id="btnScannerTorch" onclick="toggleScannerTorch()" class="w-10 h-10 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center border border-white/15 active:scale-95 transition">
+                <i class="fa-solid fa-bolt text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Bottom Controls (Zoom 1x/2x + Mode Switch) -->
+        <div class="relative z-10 mt-auto px-5 pb-6 space-y-4" style="padding-bottom: max(1.5rem, env(safe-area-inset-bottom));">
+            <!-- Zoom Toggle -->
+            <div class="flex items-center justify-center gap-2.5">
+                <button type="button" id="btnZoom1x" onclick="setScannerZoom(1)" class="w-11 h-11 rounded-full bg-white text-slate-900 font-extrabold text-xs shadow-lg transition active:scale-95">1x</button>
+                <button type="button" id="btnZoom2x" onclick="setScannerZoom(2)" class="w-11 h-11 rounded-full bg-black/50 text-white border border-white/25 font-bold text-xs backdrop-blur-md transition active:scale-95">2x</button>
+            </div>
+
+            <!-- Capture Button (Visible in MRZ mode) -->
+            <button type="button" id="btnMrzSnap" onclick="triggerMrzPhotoFallback()" class="hidden w-full py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                <i class="fa-solid fa-camera"></i>
+                <span>Chụp ảnh Hộ chiếu</span>
+            </button>
+
+            <!-- Mode Switcher Pill -->
+            <div class="bg-black/45 backdrop-blur-md border border-white/15 p-1 rounded-2xl grid grid-cols-2 gap-1">
+                <button type="button" id="btnModeQr" onclick="setScannerMode('qr')" class="py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow transition">
+                    CCCD · mã QR
+                </button>
+                <button type="button" id="btnModeMrz" onclick="setScannerMode('mrz')" class="py-2.5 rounded-xl text-white/85 text-xs font-semibold transition">
+                    Hộ chiếu · MRZ
                 </button>
             </div>
 
-            <div class="p-4 sm:p-5 border-b border-slate-200 bg-white space-y-3 shrink-0">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div class="relative sm:col-span-1">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="auditSearchInput" oninput="renderAuditLogList()" placeholder="Tìm tên, nội dung..." class="w-full pl-8 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                    </div>
-                    <select id="auditRoleFilter" onchange="renderAuditLogList()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white">
-                        <option value="all">Tất cả vai trò</option>
-                        <option value="admin">Admin</option>
-                        <option value="host">Host / Sale</option>
-                    </select>
-                    <select id="auditTagFilter" onchange="renderAuditLogList()" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white">
-                        <option value="all">Tất cả thao tác</option>
-                        <option value="Booking:create">Thêm Booking</option>
-                        <option value="Booking:update">Sửa Booking</option>
-                        <option value="Booking:delete">Xóa Booking</option>
-                        <option value="Booking:payment">Thu tiền Booking</option>
-                        <option value="Hoa hồng:commission">Cập nhật Hoa hồng</option>
-                        <option value="Mã Sale:create">Thêm Mã Sale</option>
-                        <option value="Mã Sale:update">Sửa Mã Sale</option>
-                        <option value="Mã Sale:delete">Xóa Mã Sale</option>
-                        <option value="Khách hàng:create">Thêm Khách hàng</option>
-                        <option value="Khách hàng:update">Sửa Khách hàng</option>
-                        <option value="Khách hàng:delete">Xóa Khách hàng</option>
-                        <option value="Tồn kho:create">Thêm Vật dụng</option>
-                        <option value="Tồn kho:update">Sửa Vật dụng</option>
-                        <option value="Tồn kho:delete">Xóa Vật dụng</option>
-                        <option value="Tài khoản:create">Tạo Tài khoản</option>
-                        <option value="Tài khoản:update">Sửa Tài khoản</option>
-                        <option value="Tài khoản:delete">Xóa Tài khoản</option>
-                        <option value="Căn nhà:create">Thêm Căn nhà</option>
-                        <option value="Căn nhà:update">Sửa Căn nhà</option>
-                        <option value="Căn nhà:delete">Xóa Căn nhà</option>
-                    </select>
-                </div>
-            </div>
-
-            <div id="auditLogList" class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 timeline-scroll"></div>
-
-            <div class="px-5 sm:px-6 py-3 border-t border-[#C5A059]/30 bg-white flex items-center justify-between gap-2 shrink-0">
-                <button type="button" onclick="confirmClearAuditLogs()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-trash-can"></i>
-                    <span>Xóa lịch sử</span>
-                </button>
-                <button type="button" onclick="closeAuditLogModal()" class="px-5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">Đóng</button>
-            </div>
+            <button type="button" onclick="closeFullscreenCccdScanner()" class="w-full py-1 text-center text-white/85 text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i class="fa-regular fa-keyboard"></i>
+                <span>Đóng &amp; nhập tay / chọn ảnh</span>
+            </button>
         </div>
     </div>
 
@@ -5425,55 +5428,113 @@
         // ==========================================
         let html5QrScanner = null;
         let isQrScanning = false;
+        let scannerZoomLevel = 1;
+        let scannerTorchOn = false;
+        let scannerMode = 'qr';
 
-        function populateResidencySelectors() {
-            const propSel = document.getElementById('resPropertyId');
-            if (propSel) {
-                const prev = propSel.value;
-                propSel.innerHTML = properties.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
-                if (prev && properties.some(p => p.id === prev)) propSel.value = prev;
-            }
-            const bkSel = document.getElementById('resBookingId');
-            if (bkSel) {
-                const prev = bkSel.value;
-                const active = bookings
-                    .filter(b => b.status !== 'cancelled')
-                    .sort((a, b) => b.checkIn.localeCompare(a.checkIn));
-                bkSel.innerHTML = `<option value="">-- Chọn booking --</option>` + active.map(b => {
-                    const pName = properties.find(p => p.id === b.propertyId)?.name || '';
-                    return `<option value="${escapeHtml(b.id)}">${escapeHtml(b.guestName)} • ${escapeHtml(pName)} (${formatDateVN(b.checkIn)})</option>`;
-                }).join('');
-                if (prev && active.some(b => b.id === prev)) bkSel.value = prev;
-            }
-            const ciEl = document.getElementById('resCheckIn');
-            const coEl = document.getElementById('resCheckOut');
-            if (ciEl && !ciEl.value) ciEl.value = getTodayDateStr();
-            if (coEl && !coEl.value) coEl.value = addDaysStr(getTodayDateStr(), 1);
+        function openFullscreenCccdScanner(mode = 'qr') {
+            const modal = document.getElementById('cccdFullscreenModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            setScannerMode(mode);
+            startCccdScanner();
         }
 
-        function onResidencyBookingSelect() {
-            const id = document.getElementById('resBookingId')?.value;
-            const b = bookings.find(i => i.id === id);
-            if (!b) return;
-            document.getElementById('resPropertyId').value = b.propertyId || '';
-            if (!document.getElementById('resFullName').value.trim()) {
-                document.getElementById('resFullName').value = b.guestName || '';
-            }
-            document.getElementById('resPhone').value = b.guestPhone || '';
-            document.getElementById('resCheckIn').value = b.checkIn || getTodayDateStr();
-            document.getElementById('resCheckOut').value = b.checkOut || addDaysStr(getTodayDateStr(), 1);
+        async function closeFullscreenCccdScanner() {
+            await stopCccdScanner();
+            document.getElementById('cccdFullscreenModal')?.classList.add('hidden');
         }
 
-        function openResidencyFromCurrentBooking() {
-            const bkId = document.getElementById('bookingId')?.value;
-            closeBookingModal();
-            switchTab('residency');
-            if (bkId) {
-                const bkSel = document.getElementById('resBookingId');
-                if (bkSel) {
-                    bkSel.value = bkId;
-                    onResidencyBookingSelect();
+        function setScannerMode(mode = 'qr') {
+            scannerMode = mode === 'mrz' ? 'mrz' : 'qr';
+            const vf = document.getElementById('scannerViewfinder');
+            const title = document.getElementById('scannerGuideTitle');
+            const sub = document.getElementById('scannerGuideSub');
+            const btnQr = document.getElementById('btnModeQr');
+            const btnMrz = document.getElementById('btnModeMrz');
+            const snapBtn = document.getElementById('btnMrzSnap');
+
+            if (scannerMode === 'mrz') {
+                if (vf) vf.className = 'relative w-full max-w-xs h-32 rounded-2xl scanner-viewfinder-mask transition-all duration-300';
+                if (title) title.textContent = 'Đặt 2 dòng chữ <<< ở đáy trang ảnh vào khung';
+                if (sub) sub.textContent = 'Giữ yên máy hoặc bấm Chụp để lưu ảnh hộ chiếu.';
+                if (btnQr) btnQr.className = 'py-2.5 rounded-xl text-white/85 text-xs font-semibold transition';
+                if (btnMrz) btnMrz.className = 'py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow transition';
+                if (snapBtn) snapBtn.classList.remove('hidden');
+            } else {
+                if (vf) vf.className = 'relative w-64 h-64 rounded-3xl scanner-viewfinder-mask transition-all duration-300';
+                if (title) title.textContent = 'Đưa mã QR ở mặt trước CCCD vào khung';
+                if (sub) sub.textContent = 'Giữ máy cách thẻ 10–15 cm. Đọc được là tự điền form, không cần bấm.';
+                if (btnQr) btnQr.className = 'py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow transition';
+                if (btnMrz) btnMrz.className = 'py-2.5 rounded-xl text-white/85 text-xs font-semibold transition';
+                if (snapBtn) snapBtn.classList.add('hidden');
+            }
+        }
+
+        function triggerMrzPhotoFallback() {
+            closeFullscreenCccdScanner();
+            document.getElementById('cccdImageInput')?.click();
+        }
+
+        function getActiveScannerTrack() {
+            const video = document.querySelector('#cccdQrReader video');
+            if (!video || !video.srcObject) return null;
+            const tracks = video.srcObject.getVideoTracks ? video.srcObject.getVideoTracks() : [];
+            return tracks[0] || null;
+        }
+
+        async function setScannerZoom(level) {
+            scannerZoomLevel = level === 2 ? 2 : 1;
+            const b1 = document.getElementById('btnZoom1x');
+            const b2 = document.getElementById('btnZoom2x');
+            if (b1 && b2) {
+                b1.className = scannerZoomLevel === 1
+                    ? 'w-11 h-11 rounded-full bg-white text-slate-900 font-extrabold text-xs shadow-lg transition active:scale-95'
+                    : 'w-11 h-11 rounded-full bg-black/50 text-white border border-white/25 font-bold text-xs backdrop-blur-md transition active:scale-95';
+                b2.className = scannerZoomLevel === 2
+                    ? 'w-11 h-11 rounded-full bg-white text-slate-900 font-extrabold text-xs shadow-lg transition active:scale-95'
+                    : 'w-11 h-11 rounded-full bg-black/50 text-white border border-white/25 font-bold text-xs backdrop-blur-md transition active:scale-95';
+            }
+            const track = getActiveScannerTrack();
+            const video = document.querySelector('#cccdQrReader video');
+            try {
+                if (track && track.getCapabilities) {
+                    const caps = track.getCapabilities();
+                    if (caps.zoom) {
+                        const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, scannerZoomLevel));
+                        await track.applyConstraints({ advanced: [{ zoom: z }] });
+                        if (video) video.style.transform = '';
+                        return;
+                    }
                 }
+            } catch {}
+            // Fallback CSS zoom nếu trình duyệt iOS chưa mở hardware zoom
+            if (video) {
+                video.style.transform = scannerZoomLevel === 2 ? 'scale(1.85)' : 'scale(1)';
+                video.style.transformOrigin = 'center center';
+            }
+        }
+
+        async function toggleScannerTorch() {
+            const track = getActiveScannerTrack();
+            if (!track || !track.getCapabilities) {
+                return showToast('Thiết bị không hỗ trợ đèn pin trên trình duyệt này.', 'error');
+            }
+            try {
+                const caps = track.getCapabilities();
+                if (!caps.torch) {
+                    return showToast('Camera hiện tại không hỗ trợ bật đèn pin.', 'error');
+                }
+                scannerTorchOn = !scannerTorchOn;
+                await track.applyConstraints({ advanced: [{ torch: scannerTorchOn }] });
+                const btn = document.getElementById('btnScannerTorch');
+                if (btn) {
+                    btn.className = scannerTorchOn
+                        ? 'w-10 h-10 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center shadow-lg active:scale-95 transition'
+                        : 'w-10 h-10 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center border border-white/15 active:scale-95 transition';
+                }
+            } catch {
+                showToast('Không thể bật đèn pin.', 'error');
             }
         }
 
@@ -5576,20 +5637,19 @@
                         const parsed = parseCccdQrText(decodedText);
                         if (parsed) {
                             applyParsedCccdToForm(parsed);
-                            stopCccdScanner();
+                            closeFullscreenCccdScanner();
                         } else {
                             showToast('Đã đọc QR nhưng không đúng định dạng CCCD. Đã điền chuỗi vào ô bên dưới để kiểm tra.', 'error');
                         }
                     },
                     () => {}
                 );
+                setScannerZoom(scannerZoomLevel);
             } catch (err) {
                 console.warn('Camera QR error:', err);
                 isQrScanning = false;
-                document.getElementById('cccdQrPlaceholder')?.classList.remove('hidden');
-                document.getElementById('btnStartQr')?.classList.remove('hidden');
-                document.getElementById('btnStopQr')?.classList.add('hidden');
                 setQrStatus('Lỗi camera', 'error');
+                document.getElementById('cccdFullscreenModal')?.classList.add('hidden');
                 showToast('Không mở được camera. Hãy cấp quyền Camera trên trình duyệt (yêu cầu HTTPS).', 'error');
             }
         }
@@ -5696,12 +5756,22 @@
         }
 
         async function stopCccdScanner() {
+            scannerTorchOn = false;
+            scannerZoomLevel = 1;
+            const torchBtn = document.getElementById('btnScannerTorch');
+            if (torchBtn) {
+                torchBtn.className = 'w-10 h-10 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center border border-white/15 active:scale-95 transition';
+            }
             if (html5QrScanner && isQrScanning) {
                 try {
                     await html5QrScanner.stop();
                     await html5QrScanner.clear();
                 } catch {}
             }
+            html5QrScanner = null;
+            isQrScanning = false;
+            setQrStatus('Sẵn sàng', 'idle');
+        }
             html5QrScanner = null;
             isQrScanning = false;
             document.getElementById('cccdQrPlaceholder')?.classList.remove('hidden');
