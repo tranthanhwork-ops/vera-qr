@@ -1757,6 +1757,44 @@
     <!-- ==================== MODAL: AUDIT LOG (LỊCH SỬ CHỈNH SỬA) ==================== -->
     <div id="auditLogModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-[#062420]/65 backdrop-blur-sm overflow-y-auto">
         <div class="bg-[#fcfaf6] rounded-3xl shadow-2xl border border-[#C5A059]/40 w-full max-w-3xl my-auto modal-animate overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 sm:px-6 py-4 border-b border-[#C5A059]/30 bg-[#0A3832] text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-white/10 border border-[#E6C66A]/40 text-[#E6C66A] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="text-base sm:text-lg font-bold text-white truncate">Lịch sử chỉnh sửa (Audit Log)</h3>
+                        <p class="text-[11px] text-emerald-100/80 truncate">Theo dõi mọi thao tác thêm/sửa/xóa của Admin và Host/Sale</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAuditLogModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 border-b border-slate-200 bg-white flex flex-wrap items-center gap-2 shrink-0">
+                <input type="text" id="auditSearchInput" oninput="renderAuditLogList()" placeholder="Tìm tên, tài khoản, nội dung..." class="flex-1 min-w-[160px] px-3 py-1.5 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A3832]">
+                <select id="auditRoleFilter" onchange="renderAuditLogList()" class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-xl bg-white">
+                    <option value="all">Tất cả vai trò</option>
+                    <option value="admin">Admin</option>
+                    <option value="host">Host / Sale</option>
+                </select>
+                <select id="auditTagFilter" onchange="renderAuditLogList()" class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-xl bg-white">
+                    <option value="all">Tất cả nhóm</option>
+                    <option value="Booking:create">Thêm Booking</option>
+                    <option value="Booking:update">Sửa Booking</option>
+                    <option value="Booking:delete">Xóa Booking</option>
+                    <option value="Booking:payment">Thu tiền Booking</option>
+                    <option value="Lưu trú:create">Khai báo lưu trú</option>
+                </select>
+            </div>
+            <div id="auditLogList" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3 timeline-scroll"></div>
+            <div class="px-5 sm:px-6 py-3 border-t border-[#C5A059]/30 bg-white flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="confirmClearAuditLogs()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Xóa lịch sử</button>
+                <button type="button" onclick="closeAuditLogModal()" class="px-5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">Đóng</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== FULLSCREEN CCCD / PASSPORT SCANNER OVERLAY ==================== -->
     <div id="cccdFullscreenModal" class="hidden fixed inset-0 z-[90] bg-black flex flex-col select-none">
         <!-- Camera Video Layer -->
