@@ -802,24 +802,28 @@
 
             <!-- ==================== TAB 5: RESIDENCY REGISTRATION (KHAI BÁO LƯU TRÚ) ==================== -->
             <div id="viewResidency" class="hidden space-y-4">
-                <!-- Header & Official Links -->
-                <section class="bg-white rounded-2xl border border-[#C5A059]/35 card-elevated p-4 sm:p-5 space-y-3">
+                <!-- Header & Official Links (Compact Modern Card) -->
+                <section class="bg-white rounded-3xl border border-[#C5A059]/30 card-elevated p-4 sm:p-5 space-y-3.5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-bold text-[#0A3832] flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl bg-[#0A3832] text-[#E6C66A] flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-id-card text-sm"></i>
-                                </span>
-                                <span>Khai Báo Lưu Trú Nhanh (QR CCCD)</span>
-                            </h2>
-                            <p class="text-xs text-slate-500 mt-1">Quét mã QR trên mặt trước CCCD gắn chip bằng camera điện thoại để tự động điền form, lưu hồ sơ và mở nhanh cổng Dịch vụ công Bộ Công an.</p>
+                        <div class="flex items-start gap-3">
+                            <span class="w-11 h-11 rounded-2xl bg-[#0A3832] text-[#E6C66A] flex items-center justify-center shrink-0 shadow-sm">
+                                <i class="fa-solid fa-id-card text-lg"></i>
+                            </span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-[#0A3832] leading-snug">
+                                    Khai Báo Lưu Trú Nhanh <span class="text-[#B8892E]">(QR CCCD)</span>
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                    Quét mã QR trên CCCD gắn chip để tự động điền form, lưu hồ sơ và mở nhanh cổng Dịch vụ công Bộ Công an.
+                                </p>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <a href="https://dichvucong.bocongan.gov.vn/bocongan/bothutuc/tthc?matt=26397" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#0A3832] hover:bg-[#0d463f] text-[#E6C66A] text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0 pt-1 sm:pt-0">
+                            <a href="https://dichvucong.bocongan.gov.vn/bocongan/bothutuc/tthc?matt=26397" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-2xl bg-[#0A3832] hover:bg-[#0d463f] text-[#E6C66A] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]">
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                <span>Cổng DVC Bộ Công an</span>
+                                <span>Cổng DVC BCA</span>
                             </a>
-                            <a href="https://dichvucong.bocongan.gov.vn/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <a href="https://dichvucong.bocongan.gov.vn/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
                                 <i class="fa-solid fa-shield-halved text-emerald-600"></i>
                                 <span>Trang chủ DVC</span>
                             </a>
@@ -830,51 +834,47 @@
                 <!-- Camera QR Scanner + Form Grid -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <!-- Left: Mobile Camera Scanner -->
-                    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 card-elevated p-4 space-y-3">
+                    <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 card-elevated p-4 sm:p-5 space-y-3.5">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <h3 class="text-sm font-bold text-[#0A3832] flex items-center gap-2">
                                 <i class="fa-solid fa-qrcode text-[#B8892E]"></i>
                                 <span>Quét mã QR CCCD</span>
                             </h3>
-                            <span id="qrScanStatus" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Sẵn sàng</span>
+                            <span id="qrScanStatus" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Sẵn sàng</span>
                         </div>
 
                         <p class="text-xs text-slate-500 leading-relaxed">
-                            Nhấn nút bên dưới để mở <strong>camera toàn màn hình</strong> có khung ngắm laser, hỗ trợ <strong>Zoom 1x/2x</strong> &amp; <strong>Đèn pin</strong> để đọc mã QR CCCD siêu nhanh trên iPhone.
+                            Mở <strong>camera toàn màn hình</strong> có khung ngắm laser, hỗ trợ <strong>Zoom 1x/2x</strong> &amp; <strong>Đèn pin</strong> để đọc mã QR CCCD siêu nhanh.
                         </p>
 
-                        <button type="button" onclick="openFullscreenCccdScanner('qr')" class="w-full py-3 rounded-2xl bg-[#0A3832] hover:bg-[#0d463f] text-[#E6C66A] text-sm font-bold flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]">
-                            <i class="fa-solid fa-expand"></i>
-                            <span>Mở camera quét thẻ (Toàn màn hình)</span>
-                        </button>
+                        <div class="space-y-2.5">
+                            <button type="button" onclick="openFullscreenCccdScanner('qr')" class="w-full py-3.5 rounded-2xl bg-[#0A3832] hover:bg-[#0d463f] text-[#E6C66A] text-sm font-bold flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]">
+                                <i class="fa-solid fa-expand"></i>
+                                <span>Mở camera quét thẻ (Toàn màn hình)</span>
+                            </button>
 
-                        <label class="w-full py-2.5 rounded-xl border border-[#C5A059]/50 bg-amber-50/70 hover:bg-amber-100 text-[#0A3832] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition">
-                            <i class="fa-solid fa-image text-[#B8892E]"></i>
-                            <span>Chụp / Chọn ảnh CCCD (Siêu nét)</span>
-                            <input type="file" id="cccdImageInput" accept="image/*" capture="environment" class="hidden" onchange="scanCccdFromImageFile(event)">
-                        </label>
+                            <label class="w-full py-3 rounded-2xl border border-[#C5A059]/50 bg-amber-50/70 hover:bg-amber-100 text-[#0A3832] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.98]">
+                                <i class="fa-solid fa-image text-[#B8892E]"></i>
+                                <span>Chụp / Chọn ảnh CCCD (Siêu nét)</span>
+                                <input type="file" id="cccdImageInput" accept="image/*" capture="environment" class="hidden" onchange="scanCccdFromImageFile(event)">
+                            </label>
+                        </div>
 
                         <!-- Fallback: Paste raw QR string or test sample -->
-                        <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <div class="pt-3 border-t border-slate-100 space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <label class="text-[11px] font-semibold text-slate-500">Hoặc dán chuỗi QR CCCD để tách tự động:</label>
-                                <button type="button" onclick="fillSampleCccdQr()" class="text-[11px] font-bold text-[#0A3832] hover:underline">Thử dữ liệu mẫu</button>
+                                <button type="button" onclick="fillSampleCccdQr()" class="text-[11px] font-bold text-[#0A3832] hover:underline whitespace-nowrap">Thử dữ liệu mẫu</button>
                             </div>
                             <div class="flex gap-1.5">
-                                <input type="text" id="resRawQrInput" placeholder="001099012345|...|Nguyễn Văn A|01011999|Nam|...|01012022" class="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A3832]">
-                                <button type="button" onclick="parseAndFillRawQr()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">Tách</button>
+                                <input type="text" id="resRawQrInput" placeholder="001099012345|...|Nguyễn Văn A|..." class="flex-1 px-3 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A3832]">
+                                <button type="button" onclick="parseAndFillRawQr()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">Tách</button>
                             </div>
                         </div>
                     </section>
 
                     <!-- Right: Auto-filled Residency Form -->
-                    <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 card-elevated p-4 sm:p-5">
-                        <form id="residencyForm" onsubmit="saveResidencyRecord(event)" class="space-y-3.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                                <h3 class="text-sm font-bold text-[#0A3832] flex items-center gap-2">
-                                    <i class="fa-solid fa-file-signature text-[#B8892E]"></i>
-                                    <span>Biểu mẫu Thông báo Lưu trú</span>
-                                </h3>
+                    <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 card-elevated p-4 sm:p-5">
                                 <button type="button" onclick="resetResidencyForm()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">Làm mới form</button>
                             </div>
 
@@ -1050,25 +1050,25 @@
 
         <!-- Mobile Bottom Navigation Bar -->
         <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]" style="padding-bottom: max(0.35rem, env(safe-area-inset-bottom));">
-            <div class="grid grid-cols-5 h-16 px-1">
-                <button type="button" id="bottomNavBookings" onclick="switchTab('bookings')" class="flex flex-col items-center justify-center gap-1 text-[#0A3832] font-bold transition">
-                    <i class="fa-solid fa-calendar-days text-lg"></i>
+            <div class="grid grid-cols-5 h-16 px-1.5 items-center">
+                <button type="button" id="bottomNavBookings" onclick="switchTab('bookings')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl bg-[#0A3832]/10 text-[#0A3832] font-bold transition">
+                    <i class="fa-solid fa-calendar-days text-[17px]"></i>
                     <span class="text-[10px]">Lịch</span>
                 </button>
-                <button type="button" id="bottomNavStats" onclick="switchTab('stats')" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
-                    <i class="fa-solid fa-chart-pie text-lg"></i>
+                <button type="button" id="bottomNavStats" onclick="switchTab('stats')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-slate-400 font-medium transition">
+                    <i class="fa-solid fa-chart-pie text-[17px]"></i>
                     <span class="text-[10px]">Thống kê</span>
                 </button>
-                <button type="button" id="bottomNavResidency" onclick="switchTab('residency')" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
-                    <i class="fa-solid fa-id-card text-lg"></i>
+                <button type="button" id="bottomNavResidency" onclick="switchTab('residency')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-slate-400 font-medium transition">
+                    <i class="fa-solid fa-id-card text-[17px]"></i>
                     <span class="text-[10px]">Lưu trú</span>
                 </button>
-                <button type="button" id="bottomNavGallery" onclick="switchTab('gallery')" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
-                    <i class="fa-regular fa-images text-lg"></i>
+                <button type="button" id="bottomNavGallery" onclick="switchTab('gallery')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-slate-400 font-medium transition">
+                    <i class="fa-regular fa-images text-[17px]"></i>
                     <span class="text-[10px]">Ảnh</span>
                 </button>
-                <button type="button" id="bottomNavInventory" onclick="switchTab('inventory')" class="flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
-                    <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                <button type="button" id="bottomNavInventory" onclick="switchTab('inventory')" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-slate-400 font-medium transition">
+                    <i class="fa-solid fa-boxes-stacked text-[17px]"></i>
                     <span class="text-[10px]">Kho</span>
                 </button>
             </div>
@@ -3557,8 +3557,8 @@
 
             const activeCls = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-[#E6C66A] text-[#E6C66A] flex items-center gap-2 whitespace-nowrap transition';
             const inactiveCls = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-2 whitespace-nowrap transition';
-            const bActiveCls = 'flex flex-col items-center justify-center gap-1 text-[#0A3832] font-bold transition';
-            const bInactiveCls = 'flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition';
+            const bActiveCls = 'flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl bg-[#0A3832]/10 text-[#0A3832] font-bold transition';
+            const bInactiveCls = 'flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-slate-400 font-medium transition';
 
             Object.keys(views).forEach(k => {
                 views[k]?.classList.toggle('hidden', k !== tab);
