@@ -875,6 +875,12 @@
 
                     <!-- Right: Auto-filled Residency Form -->
                     <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 card-elevated p-4 sm:p-5">
+                        <form id="residencyForm" onsubmit="saveResidencyRecord(event)" class="space-y-3.5">
+                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                                <h3 class="text-sm font-bold text-[#0A3832] flex items-center gap-2">
+                                    <i class="fa-solid fa-file-signature text-[#B8892E]"></i>
+                                    <span>Thông tin khai báo lưu trú</span>
+                                </h3>
                                 <button type="button" onclick="resetResidencyForm()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">Làm mới form</button>
                             </div>
 
@@ -909,15 +915,15 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Số CCCD / Hộ chiếu <span class="text-rose-500">*</span></label>
-                                    <input type="text" id="resIdNumber" required placeholder="12 số CCCD..." class="w-full px-3 py-2 text-xs sm:text-sm font-mono font-bold border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A3832]">
+                                    <input type="text" id="resIdNumber" required maxlength="12" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 12)" placeholder="Tối đa 12 số CCCD..." class="w-full px-3 py-2 text-xs sm:text-sm font-mono font-bold border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A3832]">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ngày sinh</label>
-                                    <input type="date" id="resDob" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-[#0A3832]">
+                                    <input type="date" id="resDob" min="1900-01-01" max="9999-12-31" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-[#0A3832]">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ngày cấp CCCD</label>
-                                    <input type="date" id="resIssueDate" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-[#0A3832]">
+                                    <input type="date" id="resIssueDate" min="1900-01-01" max="9999-12-31" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-[#0A3832]">
                                 </div>
                             </div>
 
@@ -1305,7 +1311,7 @@
                     </div>
 
                     <!-- Nhóm 5: Dọn dẹp & Checklist Vật dụng (Housekeeping) -->
-                    <div id="hkSectionBox" class="bg-white p-4 rounded-2xl border border-[#C5A059]/35 shadow-sm space-y-3">
+                    <div id="hkSectionBox" class="hidden bg-white p-4 rounded-2xl border border-[#C5A059]/35 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="text-xs font-bold uppercase tracking-wider text-[#0A3832] flex items-center gap-1.5">
                                 <i class="fa-solid fa-broom text-[#B8892E]"></i>
@@ -1345,81 +1351,46 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Nhóm 6: Khai báo lưu trú (Hiển thị toàn bộ khách của booking, không giới hạn số lượng) -->
+                    <div id="bookingResidencySectionBox" class="hidden bg-white p-4 rounded-2xl border border-[#C5A059]/35 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-[#0A3832] flex items-center gap-1.5">
+                                <i class="fa-solid fa-id-card text-[#B8892E]"></i>
+                                <span>Khai báo lưu trú</span>
+                                <span id="bookingResidencyCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">0 khách</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyAllResidencyForCurrentBooking()" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i class="fa-regular fa-copy"></i> Copy tất cả
+                                </button>
+                                <button type="button" onclick="openResidencyFromCurrentBooking()" class="px-2.5 py-1 rounded-lg bg-[#0A3832] hover:bg-[#0d463f] text-[#E6C66A] text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-plus"></i> Thêm / Quét QR
+                                </button>
+                            </div>
+                        </div>
+                        <div id="bookingResidencyList" class="space-y-2 max-h-72 overflow-y-auto pr-1 timeline-scroll"></div>
+                    </div>
                 </div>
 
                 <!-- Modal Footer -->
-                <div class="px-5 sm:px-6 py-3.5 border-t border-[#C5A059]/30 bg-white flex items-center justify-between gap-2 shrink-0">
-                    <button type="button" id="btnDeleteBooking" onclick="deleteCurrentBooking()" class="hidden px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-semibold flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-trash-can"></i>
-                        <span>Xóa</span>
-                    </button>
-                    <button type="button" id="btnQuickResidencyFromBooking" onclick="openResidencyFromCurrentBooking()" class="hidden px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-id-card"></i>
-                        <span class="hidden sm:inline">Khai báo lưu trú</span>
-                        <span class="sm:hidden">Lưu trú</span>
-                    </button>
+                <div class="px-5 sm:px-6 py-3.5 border-t border-[#C5A059]/30 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnDeleteBooking" onclick="deleteCurrentBooking()" class="hidden px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-regular fa-trash-can"></i>
+                            <span>Xóa booking</span>
+                        </button>
+                        <button type="button" id="btnQuickResidencyFromBooking" onclick="openResidencyFromCurrentBooking()" class="hidden px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-id-card"></i>
+                            <span class="hidden sm:inline">Khai báo lưu trú</span>
+                        </button>
+                    </div>
                     <div class="flex items-center gap-2 ml-auto">
-                        <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition">Đóng</button>
+                        <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">Đóng</button>
                         <button type="submit" id="btnSaveBooking" class="px-5 py-2.5 rounded-xl bg-[#0A3832] hover:bg-[#0d463f] text-white text-sm font-bold shadow-md border border-[#D4AF37]/40 transition disabled:opacity-50 disabled:cursor-not-allowed">
                             Lưu Booking
                         </button>
                     </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: ADD / EDIT SALE CODE ==================== -->
-    <div id="saleModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md modal-animate overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <h3 id="saleModalTitle" class="text-lg font-bold text-slate-900">Tạo Mã Sale Mới</h3>
-                <button type="button" onclick="closeSaleModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <form onsubmit="saveSaleCode(event)" class="p-6 space-y-4">
-                <input type="hidden" id="saleEditId">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mã Sale <span class="text-rose-500">*</span></label>
-                        <input type="text" id="saleCodeInput" required placeholder="VD: LAN10" class="w-full px-3 py-2 text-sm uppercase border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Host quản lý</label>
-                        <select id="saleHostId" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên Sale / CTV <span class="text-rose-500">*</span></label>
-                        <input type="text" id="saleNameInput" required placeholder="VD: Chị Lan Booking" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Số điện thoại</label>
-                        <input type="tel" id="salePhoneInput" placeholder="VD: 0909111222" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Loại hoa hồng</label>
-                        <select id="saleCommType" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
-                            <option value="percent">Phần trăm (% tổng đơn)</option>
-                            <option value="per_night">Cố định / đêm (VNĐ)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mức hoa hồng</label>
-                        <input type="number" id="saleCommValue" min="0" value="10" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú / STK</label>
-                    <input type="text" id="saleNoteInput" placeholder="VD: MBBank 0123456789" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                </div>
-                <div class="pt-2 flex justify-end gap-2">
-                    <button type="button" onclick="closeSaleModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium">Hủy</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm">Lưu Mã Sale</button>
                 </div>
             </form>
         </div>
@@ -4784,17 +4755,41 @@
             const saveBtn = document.getElementById('btnSaveBooking');
 
             if (isPast) {
-                card.className = 'bg-[#fcfaf6] rounded-3xl shadow-2xl border-2 border-amber-400 w-full max-w-2xl my-auto modal-animate overflow-hidden flex flex-col max-h-[92vh] transition-colors';
-                header.className = 'px-5 sm:px-6 py-4 border-b border-amber-400/50 flex items-center justify-between bg-[#0A3832] text-white shrink-0';
-                banner.classList.remove('hidden');
-                badge.classList.remove('hidden');
-                saveBtn.className = 'px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed';
+                card?.classList.remove('border-[#C5A059]/40');
+                card?.classList.add('border-2', 'border-amber-400');
+                banner?.classList.remove('hidden');
+                badge?.classList.remove('hidden');
+                if (saveBtn) saveBtn.className = 'px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed';
             } else {
-                card.className = 'bg-[#fcfaf6] rounded-3xl shadow-2xl border border-[#C5A059]/40 w-full max-w-2xl my-auto modal-animate overflow-hidden flex flex-col max-h-[92vh] transition-colors';
-                header.className = 'px-5 sm:px-6 py-4 border-b border-[#C5A059]/30 flex items-center justify-between bg-[#0A3832] text-white shrink-0';
-                banner.classList.add('hidden');
-                badge.classList.add('hidden');
-                saveBtn.className = 'px-5 py-2.5 rounded-xl bg-[#0A3832] hover:bg-[#0d463f] text-white text-sm font-bold shadow-md border border-[#D4AF37]/40 transition disabled:opacity-50 disabled:cursor-not-allowed';
+                card?.classList.remove('border-2', 'border-amber-400');
+                card?.classList.add('border', 'border-[#C5A059]/40');
+                banner?.classList.add('hidden');
+                badge?.classList.add('hidden');
+                if (saveBtn) saveBtn.className = 'px-5 py-2.5 rounded-xl bg-[#0A3832] hover:bg-[#0d463f] text-white text-sm font-bold shadow-md border border-[#D4AF37]/40 transition disabled:opacity-50 disabled:cursor-not-allowed';
+            }
+        }
+
+        function setBookingFormReadOnly(ro) {
+            document.querySelectorAll('#bookingForm input, #bookingForm select, #bookingForm textarea').forEach(el => {
+                if (el.id === 'bookingId') return;
+                el.disabled = ro;
+            });
+            const ciBtn = document.getElementById('checkInDisplayBtn');
+            const coBtn = document.getElementById('checkOutDisplayBtn');
+            if (ciBtn) ciBtn.disabled = ro;
+            if (coBtn) coBtn.disabled = ro;
+
+            document.getElementById('readOnlyBanner')?.classList.toggle('hidden', !ro);
+            document.getElementById('btnSaveBooking')?.classList.toggle('hidden', ro);
+            document.getElementById('btnDeleteBooking')?.classList.toggle('hidden', ro || !document.getElementById('bookingId')?.value);
+            document.getElementById('btnQuickResidencyFromBooking')?.classList.toggle('hidden', !document.getElementById('bookingId')?.value);
+            document.getElementById('btnFillFullPaid')?.classList.toggle('hidden', ro);
+            document.getElementById('btnQuickAddSale')?.classList.toggle('hidden', ro);
+            document.getElementById('btnHkMarkAllReady')?.classList.toggle('hidden', ro);
+            document.querySelectorAll('.hk-status-btn').forEach(b => b.disabled = ro);
+            if (!ro && !isAdmin()) {
+                const hostSel = document.getElementById('bookingHostId');
+                if (hostSel) hostSel.disabled = true;
             }
         }
 
@@ -4963,6 +4958,8 @@
             }
 
             renderHousekeepingForm();
+            document.getElementById('hkSectionBox')?.classList.toggle('hidden', !bookingId);
+            renderBookingResidencySection(bookingId);
             updateBookingDateButtons();
             setBookingFormReadOnly(readOnly);
             document.getElementById('calcNights').textContent = `${diffNights(document.getElementById('checkIn').value, document.getElementById('checkOut').value)} đêm`;
@@ -6169,6 +6166,117 @@
             populateResidencySelectors();
         }
 
+        function onResidencyBookingSelect() {
+            const bookingId = document.getElementById('resBookingId')?.value || '';
+            if (!bookingId) return;
+            const b = bookings.find(i => i.id === bookingId);
+            if (!b) return;
+            const propSel = document.getElementById('resPropertyId');
+            if (propSel && b.propertyId) propSel.value = b.propertyId;
+            const phoneInp = document.getElementById('resPhone');
+            if (phoneInp && b.guestPhone) phoneInp.value = b.guestPhone;
+            const ciInp = document.getElementById('resCheckIn');
+            if (ciInp && b.checkIn) ciInp.value = b.checkIn;
+            const coInp = document.getElementById('resCheckOut');
+            if (coInp && b.checkOut) coInp.value = b.checkOut;
+        }
+
+        function openResidencyFromCurrentBooking() {
+            const bookingId = document.getElementById('bookingId')?.value || '';
+            let targetBookingId = bookingId;
+
+            // Tự động lưu các thông tin booking đã chỉnh sửa trước khi chuyển sang tab Khai báo lưu trú
+            const canAutoSave = !document.getElementById('btnSaveBooking')?.classList.contains('hidden');
+            if (bookingId && canAutoSave) {
+                const ci = document.getElementById('checkIn')?.value || '';
+                const co = document.getElementById('checkOut')?.value || '';
+                const guestName = (document.getElementById('guestName')?.value || '').trim();
+                const guestPhone = (document.getElementById('guestPhone')?.value || '').trim();
+
+                // Chỉ tự lưu khi các trường cơ bản hợp lệ và không bị trùng lịch
+                if (guestName && guestPhone && ci && co && co > ci && !(ci < getTodayDateStr() && !isAdmin())) {
+                    checkLiveConflict();
+                    if (!document.getElementById('btnSaveBooking')?.disabled) {
+                        const existingIdx = bookings.findIndex(b => b.id === bookingId);
+                        if (existingIdx !== -1) {
+                            const prevBooking = bookings[existingIdx];
+                            const updatedRecord = {
+                                ...prevBooking,
+                                hostId: document.getElementById('bookingHostId').value,
+                                propertyId: document.getElementById('propertyId').value,
+                                guestName,
+                                guestPhone,
+                                guestCount: Number(document.getElementById('guestCount').value) || 1,
+                                checkIn: ci,
+                                checkOut: co,
+                                basePrice: parseMoney(document.getElementById('basePrice').value),
+                                surcharge: parseMoney(document.getElementById('surcharge').value),
+                                paidAmount: parseMoney(document.getElementById('paidAmount').value),
+                                saleCode: document.getElementById('bookingSaleCode').value.trim().toUpperCase(),
+                                saleName: document.getElementById('bookingSaleName').value.trim(),
+                                commissionAmount: parseMoney(document.getElementById('commissionAmount').value),
+                                commissionPaid: document.getElementById('commissionPaid').checked,
+                                status: document.getElementById('bookingStatus').value,
+                                source: document.getElementById('bookingSource').value,
+                                note: document.getElementById('bookingNote').value.trim(),
+                                housekeeping: {
+                                    status: document.getElementById('hkStatus')?.value || 'dirty',
+                                    assignedStaff: (document.getElementById('hkAssignedStaff')?.value || '').trim(),
+                                    items: JSON.parse(JSON.stringify(currentHkDraft.items)),
+                                    note: (document.getElementById('hkNote')?.value || '').trim(),
+                                    updatedAt: Date.now()
+                                }
+                            };
+
+                            bookings[existingIdx] = updatedRecord;
+                            const cleanPhone = normalizePhone(updatedRecord.guestPhone);
+                            const existingByPhone = (cleanPhone && cleanPhone !== '0')
+                                ? customers.find(c => normalizePhone(c.phone) === cleanPhone)
+                                : null;
+                            if (existingByPhone && normalizeName(existingByPhone.name) === normalizeName(updatedRecord.guestName)) {
+                                updatedRecord.customerCode = existingByPhone.code;
+                                if (!existingByPhone.ownerHostId && updatedRecord.hostId) {
+                                    existingByPhone.ownerHostId = updatedRecord.hostId;
+                                }
+                            } else {
+                                const savedCust = upsertCustomerFromBooking(updatedRecord.guestName, updatedRecord.guestPhone, '', updatedRecord.hostId || '');
+                                if (savedCust && normalizeName(savedCust.name) === normalizeName(updatedRecord.guestName)) {
+                                    updatedRecord.customerCode = savedCust.code;
+                                }
+                            }
+
+                            if (prevBooking.propertyId !== updatedRecord.propertyId || prevBooking.checkIn !== updatedRecord.checkIn || prevBooking.checkOut !== updatedRecord.checkOut) {
+                                syncBookingToGoogleSheet(prevBooking, 'delete');
+                            }
+                            syncBookingToGoogleSheet(updatedRecord, updatedRecord.status === 'cancelled' ? 'delete' : 'upsert');
+                            saveAllToStorage();
+                            populateDropdowns();
+                            renderAll();
+                            showToast('Đã tự động lưu thông tin booking trước khi mở Khai báo lưu trú.', 'success');
+                        }
+                    } else {
+                        showToast('Chưa thể tự lưu booking do bị trùng lịch — hãy kiểm tra lại.', 'error');
+                    }
+                }
+            }
+
+            closeBookingModal();
+            switchTab('residency');
+            resetResidencyForm();
+            if (targetBookingId) {
+                const bookSel = document.getElementById('resBookingId');
+                if (bookSel) {
+                    bookSel.value = targetBookingId;
+                    onResidencyBookingSelect();
+                }
+            }
+            const formEl = document.getElementById('residencyForm');
+            if (formEl) {
+                formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        window.openResidencyFromCurrentBooking = openResidencyFromCurrentBooking;
+
         function populateResidencySelectors() {
             const propSel = document.getElementById('resPropertyId');
             if (propSel) {
@@ -6178,102 +6286,137 @@
                     propSel.value = prev;
                 }
             }
-
-            const bkSel = document.getElementById('resBookingId');
-            if (bkSel) {
-                const prev = bkSel.value;
-                const activeBookings = [...bookings]
+            const bookSel = document.getElementById('resBookingId');
+            if (bookSel) {
+                const prev = bookSel.value;
+                const active = bookings
                     .filter(b => b.status !== 'cancelled')
                     .sort((a, b) => (b.checkIn || '').localeCompare(a.checkIn || ''));
-                bkSel.innerHTML = `<option value="">-- Chọn booking --</option>` + activeBookings.map(b => {
-                    const propName = properties.find(p => p.id === b.propertyId)?.name || '';
-                    return `<option value="${escapeHtml(b.id)}">${escapeHtml(b.guestName)} (${escapeHtml(propName)} • ${formatDateVN(b.checkIn)})</option>`;
+                bookSel.innerHTML = `<option value="">-- Chọn booking --</option>` + active.map(b => {
+                    const pName = properties.find(p => p.id === b.propertyId)?.name || '';
+                    return `<option value="${escapeHtml(b.id)}">${escapeHtml(b.guestName)} (${escapeHtml(pName)} • ${formatDateVN(b.checkIn)})</option>`;
                 }).join('');
-                if (prev && activeBookings.some(b => b.id === prev)) {
-                    bkSel.value = prev;
+                if (prev && active.some(b => b.id === prev)) {
+                    bookSel.value = prev;
                 }
             }
         }
 
-        function onResidencyBookingSelect() {
-            const bkId = document.getElementById('resBookingId')?.value;
-            if (!bkId) return;
-            const b = bookings.find(item => item.id === bkId);
-            if (!b) return;
-            const propSel = document.getElementById('resPropertyId');
-            if (propSel && b.propertyId) propSel.value = b.propertyId;
-            const nameEl = document.getElementById('resFullName');
-            if (nameEl && !nameEl.value.trim()) nameEl.value = b.guestName || '';
-            const phoneEl = document.getElementById('resPhone');
-            if (phoneEl && !phoneEl.value.trim()) phoneEl.value = b.guestPhone || '';
-            const ciEl = document.getElementById('resCheckIn');
-            if (ciEl && b.checkIn) ciEl.value = b.checkIn;
-            const coEl = document.getElementById('resCheckOut');
-            if (coEl && b.checkOut) coEl.value = b.checkOut;
-        }
+        function renderBookingResidencySection(bookingId) {
+            const box = document.getElementById('bookingResidencySectionBox');
+            const listEl = document.getElementById('bookingResidencyList');
+            const badgeEl = document.getElementById('bookingResidencyCountBadge');
+            if (!box || !listEl || !badgeEl) return;
 
-        function openResidencyFromCurrentBooking() {
-            const bkId = document.getElementById('bookingId')?.value;
-            closeBookingModal();
-            switchTab('residency');
-            if (bkId) {
-                const bkSel = document.getElementById('resBookingId');
-                if (bkSel) {
-                    bkSel.value = bkId;
-                    onResidencyBookingSelect();
-                }
+            if (!bookingId) {
+                box.classList.add('hidden');
+                return;
             }
+            box.classList.remove('hidden');
+
+            const linked = residencies.filter(r => r.bookingId === bookingId);
+            badgeEl.textContent = `${linked.length} khách`;
+
+            if (linked.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+                        Chưa có hồ sơ khách lưu trú nào cho booking này. Bấm <strong>"Thêm / Quét QR"</strong> để thêm khách (không giới hạn số lượng).
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = linked.map((r, idx) => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-start justify-between gap-2 transition">
+                    <div class="min-w-0 space-y-0.5 text-xs">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded bg-[#0A3832] text-[#E6C66A] text-[10px] font-bold">#${idx + 1}</span>
+                            <span class="font-bold text-slate-900">${escapeHtml(r.fullName)}</span>
+                            <span class="text-slate-500">(${escapeHtml(r.gender || '—')})</span>
+                            <span class="font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded text-[11px]">${escapeHtml(r.idNumber)}</span>
+                        </div>
+                        <div class="text-slate-600">
+                            NS: ${formatDateVN(r.dob) || '—'} • Cấp: ${formatDateVN(r.issueDate) || '—'} • QT: ${escapeHtml(r.nationality || 'Việt Nam')} • SĐT: ${escapeHtml(r.phone || '—')}
+                        </div>
+                        ${r.address ? `<div class="text-[11px] text-slate-500">Thường trú: ${escapeHtml(r.address)}</div>` : ''}
+                        <div class="text-[11px] text-slate-400">
+                            Lưu trú: ${formatDateVN(r.checkIn) || '—'} → ${formatDateVN(r.checkOut) || '—'} • Lý do: ${escapeHtml(r.reason || 'Du lịch')}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="copySavedResidency('${escapeHtml(r.id)}')" title="Copy thông tin" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                        <button type="button" onclick="deleteResidencyFromBookingModal('${escapeHtml(r.id)}', '${escapeHtml(bookingId)}')" title="Xóa hồ sơ" class="w-7 h-7 rounded-lg hover:bg-rose-50 text-rose-500 flex items-center justify-center">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function buildResidencyClipboardText() {
-            const propName = properties.find(p => p.id === document.getElementById('resPropertyId').value)?.name || '';
-            return [
-                `THÔNG BÁO LƯU TRÚ - ${propName}`,
-                `Họ và tên: ${document.getElementById('resFullName').value.trim()}`,
-                `Giới tính: ${document.getElementById('resGender').value}`,
-                `Số CCCD/Hộ chiếu: ${document.getElementById('resIdNumber').value.trim()}`,
-                `Ngày sinh: ${formatDateVN(document.getElementById('resDob').value)}`,
-                `Ngày cấp: ${formatDateVN(document.getElementById('resIssueDate').value)}`,
-                `Quốc tịch: ${document.getElementById('resNationality').value.trim()}`,
-                `Thường trú: ${document.getElementById('resAddress').value.trim()}`,
-                `SĐT: ${document.getElementById('resPhone').value.trim()}`,
-                `Lưu trú: ${formatDateVN(document.getElementById('resCheckIn').value)} → ${formatDateVN(document.getElementById('resCheckOut').value)}`,
-                `Lý do: ${document.getElementById('resReason').value.trim()}`
-            ].join('\n');
+        function copyAllResidencyForCurrentBooking() {
+            const bookingId = document.getElementById('bookingId')?.value;
+            if (!bookingId) return;
+            const linked = residencies.filter(r => r.bookingId === bookingId);
+            if (linked.length === 0) {
+                return showToast('Booking này chưa có hồ sơ khách lưu trú nào!', 'error');
+            }
+            const b = bookings.find(i => i.id === bookingId);
+            const propName = b ? (properties.find(p => p.id === b.propertyId)?.name || '') : '';
+            const text = linked.map((r, idx) => [
+                `[${idx + 1}] ${r.fullName} (${r.gender || '—'}) - ${propName}`,
+                `CCCD/Hộ chiếu: ${r.idNumber}`,
+                `Ngày sinh: ${formatDateVN(r.dob) || '—'} | Ngày cấp: ${formatDateVN(r.issueDate) || '—'} | QT: ${r.nationality || 'Việt Nam'}`,
+                `Thường trú: ${r.address || '—'}`,
+                `SĐT: ${r.phone || '—'} | Lưu trú: ${formatDateVN(r.checkIn)} → ${formatDateVN(r.checkOut)} | Lý do: ${r.reason || 'Du lịch'}`
+            ].join('\n')).join('\n\n');
+            copyTextFallback(text);
+            showToast(`Đã copy thông tin ${linked.length} khách lưu trú!`, 'success');
         }
+        window.copyAllResidencyForCurrentBooking = copyAllResidencyForCurrentBooking;
 
-        function copyTextFallback(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch {}
-            ta.remove();
+        function deleteResidencyFromBookingModal(resId, bookingId) {
+            const r = residencies.find(i => i.id === resId);
+            if (!r) return;
+            openConfirmModal('Xóa hồ sơ lưu trú?', `Xóa thông tin khai báo của "${r.fullName}" (${r.idNumber})?`, () => {
+                residencies = residencies.filter(i => i.id !== resId);
+                saveAllToStorage();
+                renderBookingResidencySection(bookingId);
+                renderResidencyList();
+                showToast('Đã xóa hồ sơ lưu trú.', 'success');
+            });
         }
-
-        function copyResidencyText() {
-            const txt = buildResidencyClipboardText();
-            copyTextFallback(txt);
-            showToast('Đã copy thông tin lưu trú! Dán vào Cổng DVC Bộ Công an.', 'success');
-        }
-
-        function copyAndOpenBocongan() {
-            copyResidencyText();
-            window.open('https://dichvucong.bocongan.gov.vn/bocongan/bothutuc/tthc?matt=26397', '_blank', 'noopener,noreferrer');
-        }
+        window.deleteResidencyFromBookingModal = deleteResidencyFromBookingModal;
 
         function saveResidencyRecord(e) {
             e.preventDefault();
             const propId = document.getElementById('resPropertyId').value;
+            const bookingId = document.getElementById('resBookingId').value || '';
+            const idNumber = document.getElementById('resIdNumber').value.trim();
+            const normId = idNumber.replace(/\s+/g, '').toUpperCase();
+
+            // Kiểm tra trùng số CCCD/Hộ chiếu (trong cùng booking hoặc toàn bộ danh sách đang lưu)
+            const duplicate = residencies.find(r => {
+                const existingNorm = String(r.idNumber || '').replace(/\s+/g, '').toUpperCase();
+                if (!existingNorm || existingNorm !== normId) return false;
+                if (bookingId) return r.bookingId === bookingId;
+                return true;
+            });
+
+            if (duplicate) {
+                showToast(`Số CCCD/Hộ chiếu "${idNumber}" đã tồn tại (${duplicate.fullName}). Vui lòng kiểm tra lại để tránh trùng khách!`, 'error');
+                document.getElementById('resIdNumber')?.focus();
+                return;
+            }
+
             const record = {
                 id: 'res_' + Date.now(),
-                bookingId: document.getElementById('resBookingId').value || '',
+                bookingId,
                 propertyId: propId,
                 fullName: document.getElementById('resFullName').value.trim(),
                 gender: document.getElementById('resGender').value,
-                idNumber: document.getElementById('resIdNumber').value.trim(),
+                idNumber,
                 dob: document.getElementById('resDob').value,
                 issueDate: document.getElementById('resIssueDate').value,
                 address: document.getElementById('resAddress').value.trim(),
@@ -6289,6 +6432,10 @@
             recordAuditLog('create', 'Lưu trú', `Khai báo lưu trú "${record.fullName}" (${record.idNumber} • ${propName})`);
             saveAllToStorage();
             renderResidencyList();
+            const openBookingId = document.getElementById('bookingId')?.value;
+            if (openBookingId && openBookingId === record.bookingId) {
+                renderBookingResidencySection(openBookingId);
+            }
             showToast(`Đã lưu hồ sơ lưu trú cho ${record.fullName}!`, 'success');
         }
 
