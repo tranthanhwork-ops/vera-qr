@@ -422,6 +422,10 @@
                         <button type="button" id="tabBtnResidency" onclick="switchTab('residency')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
                             <i class="fa-solid fa-id-card"></i> Khai báo lưu trú
                         </button>
+                        <button type="button" id="tabBtnGallery" onclick="switchTab('gallery')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
+                            <i class="fa-brands fa-facebook-messenger"></i> Ảnh gửi khách
+                            <span id="tabGalleryBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500 text-white font-bold">0</span>
+                        </button>
                         <button type="button" id="tabBtnAudit" onclick="openAuditLogModal()" class="hidden px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-2 whitespace-nowrap transition">
                             <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử chỉnh sửa
                             <span id="auditCountBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold">0</span>
@@ -971,6 +975,73 @@
                         <span id="residencyCountBadge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg">0 hồ sơ</span>
                     </div>
                     <div id="residencyListContainer" class="divide-y divide-slate-100"></div>
+                </section>
+            </div>
+
+            <!-- ==================== TAB 6: QUICK PHOTO GALLERY (10 ẢNH GỬI FACEBOOK) ==================== -->
+            <div id="viewGallery" class="hidden space-y-4">
+                <section class="bg-white rounded-2xl border border-[#C5A059]/35 card-elevated p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-[#0A3832] flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-brands fa-facebook-messenger text-sm"></i>
+                                </span>
+                                <span>Album Ảnh Gửi Nhanh Qua Facebook (Tối đa 10 ảnh/căn)</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-1">Lưu trực tiếp trên máy (không cần tài khoản ngoài, tự nén nhẹ tối đa 10 ảnh/căn) để bấm <strong>Copy ảnh → Dán (Ctrl+V)</strong> hoặc <strong>Chia sẻ thẳng qua Messenger / Zalo</strong> cho khách.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" onclick="shareAllPropertyPhotos()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-share-nodes"></i>
+                                <span>Gửi cả album (Điện thoại)</span>
+                            </button>
+                            <a href="https://www.messenger.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="fa-brands fa-facebook-messenger text-sky-600"></i>
+                                <span>Mở Messenger</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Property selector pills -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <div id="galleryPropertyTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
+                        <span id="galleryCountPill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0">0 / 10 ảnh</span>
+                    </div>
+
+                    <!-- Upload & Caption row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-1">
+                        <label class="lg:col-span-5 flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl border-2 border-dashed border-[#C5A059]/60 bg-amber-50/50 hover:bg-amber-50 text-[#0A3832] cursor-pointer transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-lg text-[#B8892E]"></i>
+                            <div class="text-left">
+                                <div class="text-xs sm:text-sm font-bold">Thêm ảnh cho căn đang chọn</div>
+                                <div class="text-[10.5px] text-slate-500">Chọn nhiều ảnh cùng lúc • Tự nén nhẹ để lưu bền</div>
+                            </div>
+                            <input type="file" id="galleryUploadInput" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)">
+                        </label>
+
+                        <div class="lg:col-span-7 flex flex-col sm:flex-row gap-2">
+                            <textarea id="galleryCaptionInput" rows="2" oninput="saveGalleryCaption()" placeholder="Lời chào gửi kèm ảnh cho khách (VD: Dạ em gửi anh/chị hình ảnh thực tế căn 58MDC tại Vũng Tàu ạ...)" class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#0A3832]"></textarea>
+                            <button type="button" onclick="copyGalleryCaption()" class="px-4 py-2 rounded-xl bg-[#0A3832] hover:bg-[#0d463f] text-[#E6C66A] text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy lời chào</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Gallery Grid -->
+                <section class="bg-white rounded-2xl border border-slate-200 card-elevated p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="galleryGridTitle" class="text-sm font-bold text-[#0A3832] flex items-center gap-2">
+                            <i class="fa-regular fa-images text-[#B8892E]"></i>
+                            <span>Danh sách ảnh</span>
+                        </h3>
+                        <button type="button" id="btnClearPropGallery" onclick="confirmClearPropertyGallery()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+                            Xóa toàn bộ ảnh căn này
+                        </button>
+                    </div>
+                    <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
                 </section>
             </div>
         </main>
@@ -2030,6 +2101,8 @@
             INVENTORY: 'hs_f7_inventory',
             BOOKINGS: 'hs_f7_bookings',
             RESIDENCIES: 'hs_f7_residencies',
+            GALLERY: 'hs_f7_quick_gallery',
+            GALLERY_CAPTIONS: 'hs_f7_gallery_captions',
             AUDIT_LOGS: 'hs_f7_audit_logs',
             REMEMBERED_HOSTS: 'hs_f7_remembered_hosts',
             RECENT_HOSTS: 'hs_f7_recent_hosts',
@@ -2079,6 +2152,9 @@
         let inventoryItems = [];
         let bookings = [];
         let residencies = [];
+        let quickGallery = {}; // { [propertyId]: [{ id, dataUrl, name, createdAt }] } (tối đa 10 ảnh/căn)
+        let galleryCaptions = {}; // { [propertyId]: string }
+        let selectedGalleryPropId = '';
         let auditLogs = [];
         let currentHost = null;
 
@@ -2549,6 +2625,8 @@
                 inventoryItems = rawInv ? JSON.parse(rawInv) : generateSampleInventory();
                 bookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS)) || generateSampleBookings();
                 residencies = JSON.parse(localStorage.getItem(STORAGE_KEYS.RESIDENCIES)) || [];
+                quickGallery = JSON.parse(localStorage.getItem(STORAGE_KEYS.GALLERY)) || {};
+                galleryCaptions = JSON.parse(localStorage.getItem(STORAGE_KEYS.GALLERY_CAPTIONS)) || {};
                 auditLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS)) || [];
             } catch {
                 hosts = [...DEFAULT_HOSTS];
@@ -2558,6 +2636,8 @@
                 inventoryItems = generateSampleInventory();
                 bookings = generateSampleBookings();
                 residencies = [];
+                quickGallery = {};
+                galleryCaptions = {};
                 auditLogs = [];
             }
             ensurePropertyRowColors();
@@ -2572,6 +2652,8 @@
             localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventoryItems));
             localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
             localStorage.setItem(STORAGE_KEYS.RESIDENCIES, JSON.stringify(residencies));
+            localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(quickGallery));
+            localStorage.setItem(STORAGE_KEYS.GALLERY_CAPTIONS, JSON.stringify(galleryCaptions));
             localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify(auditLogs));
             if (typeof window.pushDataToFirebase === 'function') {
                 window.pushDataToFirebase(false);
@@ -3362,14 +3444,16 @@
                 sales: document.getElementById('viewSales'),
                 customers: document.getElementById('viewCustomers'),
                 inventory: document.getElementById('viewInventory'),
-                residency: document.getElementById('viewResidency')
+                residency: document.getElementById('viewResidency'),
+                gallery: document.getElementById('viewGallery')
             };
             const tabs = {
                 bookings: document.getElementById('tabBtnBookings'),
                 sales: document.getElementById('tabBtnSales'),
                 customers: document.getElementById('tabBtnCustomers'),
                 inventory: document.getElementById('tabBtnInventory'),
-                residency: document.getElementById('tabBtnResidency')
+                residency: document.getElementById('tabBtnResidency'),
+                gallery: document.getElementById('tabBtnGallery')
             };
 
             const activeCls = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-[#E6C66A] text-[#E6C66A] flex items-center gap-2 whitespace-nowrap transition';
@@ -3396,6 +3480,8 @@
             } else if (tab === 'residency') {
                 populateResidencySelectors();
                 renderResidencyList();
+            } else if (tab === 'gallery') {
+                renderGalleryView();
             } else if (tab === 'bookings') {
                 renderTimeline();
                 renderTable();
@@ -5471,51 +5557,103 @@
         let scannerMode = 'qr';
         let fastQrLoopTimer = null;
         let isFastQrBusy = false;
+        let nativeBarcodeDetector = null;
+        let directVideoStream = null;
+        let fastQrFrameCount = 0;
+
+        function getOrCreateNativeBarcodeDetector() {
+            if (nativeBarcodeDetector !== null) return nativeBarcodeDetector;
+            if (typeof window.BarcodeDetector === 'function') {
+                try {
+                    nativeBarcodeDetector = new BarcodeDetector({ formats: ['qr_code'] });
+                    return nativeBarcodeDetector;
+                } catch {}
+            }
+            nativeBarcodeDetector = false;
+            return false;
+        }
+
+        function onQrDecodedSuccess(decodedText) {
+            if (!decodedText) return false;
+            const rawInp = document.getElementById('resRawQrInput');
+            if (rawInp) rawInp.value = decodedText;
+            const parsed = parseCccdQrText(decodedText);
+            if (parsed) {
+                try { if (navigator.vibrate) navigator.vibrate(60); } catch {}
+                applyParsedCccdToForm(parsed);
+                closeFullscreenCccdScanner();
+                return true;
+            }
+            return false;
+        }
 
         function startFastJsQrLoop() {
             stopFastJsQrLoop();
-            if (typeof jsQR === 'undefined') return;
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const detector = getOrCreateNativeBarcodeDetector();
+            fastQrFrameCount = 0;
 
-            fastQrLoopTimer = setInterval(() => {
+            fastQrLoopTimer = setInterval(async () => {
                 if (!isQrScanning || isFastQrBusy) return;
                 const video = document.querySelector('#cccdQrReader video');
                 if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
 
                 isFastQrBusy = true;
+                fastQrFrameCount++;
                 try {
+                    // Ưu tiên 1: Hardware BarcodeDetector (nhanh gấp 5-10 lần trên Chrome/Android/iOS mới)
+                    if (detector) {
+                        const barcodes = await detector.detect(video);
+                        if (barcodes && barcodes.length > 0) {
+                            for (const bc of barcodes) {
+                                if (bc.rawValue && onQrDecodedSuccess(bc.rawValue)) {
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
+                    // Ưu tiên 2: jsQR đa vùng + tăng tương phản (đặc trị QR CCCD nhỏ/bóng/thiếu sáng trên iPhone)
+                    if (typeof jsQR === 'undefined') return;
                     const vw = video.videoWidth;
                     const vh = video.videoHeight;
-                    // Cắt vùng vuông trung tâm khớp với khung ngắm để jsQR giải mã siêu nhanh
-                    const cropSize = Math.round(Math.min(vw, vh) * 0.72);
+
+                    // Luân phiên vùng cắt: khung trung tâm vừa & toàn khung để bắt nhanh dù cầm gần hay hơi xa
+                    const cropRatio = (fastQrFrameCount % 3 === 0) ? 0.92 : 0.62;
+                    const cropSize = Math.round(Math.min(vw, vh) * cropRatio);
                     const sx = Math.round((vw - cropSize) / 2);
                     const sy = Math.round((vh - cropSize) / 2);
-                    const targetSize = Math.min(720, cropSize);
+                    const targetSize = Math.min(820, cropSize);
 
                     canvas.width = targetSize;
                     canvas.height = targetSize;
+                    ctx.imageSmoothingEnabled = false;
                     ctx.drawImage(video, sx, sy, cropSize, cropSize, 0, 0, targetSize, targetSize);
 
                     const imgData = ctx.getImageData(0, 0, targetSize, targetSize);
+                    // Luân phiên tăng tương phản đen/trắng mỗi frame lẻ để đọc mã QR CCCD bị bóng đèn
+                    if (fastQrFrameCount % 2 === 1) {
+                        const d = imgData.data;
+                        for (let p = 0; p < d.length; p += 4) {
+                            const gray = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+                            const val = gray > 128 ? 255 : 0;
+                            d[p] = d[p + 1] = d[p + 2] = val;
+                        }
+                    }
+
                     const code = jsQR(imgData.data, imgData.width, imgData.height, {
-                        inversionAttempts: 'dontInvert'
+                        inversionAttempts: 'attemptBoth'
                     });
 
                     if (code && code.data) {
-                        const rawInp = document.getElementById('resRawQrInput');
-                        if (rawInp) rawInp.value = code.data;
-                        const parsed = parseCccdQrText(code.data);
-                        if (parsed) {
-                            applyParsedCccdToForm(parsed);
-                            closeFullscreenCccdScanner();
-                        }
+                        onQrDecodedSuccess(code.data);
                     }
                 } catch {}
                 finally {
                     isFastQrBusy = false;
                 }
-            }, 140);
+            }, 90);
         }
 
         function stopFastJsQrLoop() {
@@ -5695,45 +5833,83 @@
 
         async function startCccdScanner() {
             if (isQrScanning) return;
-            if (typeof Html5Qrcode === 'undefined') {
-                showToast('Chưa tải được thư viện quét QR. Hãy kiểm tra mạng.', 'error');
-                return;
-            }
             try {
                 document.getElementById('cccdQrPlaceholder')?.classList.add('hidden');
                 document.getElementById('btnStartQr')?.classList.add('hidden');
                 document.getElementById('btnStopQr')?.classList.remove('hidden');
                 setQrStatus('Đang quét...', 'active');
 
+                const readerEl = document.getElementById('cccdQrReader');
+                if (!readerEl) throw new Error('Không tìm thấy khung camera');
+
+                // Mở camera trực tiếp bằng getUserMedia để ép lấy nét liên tục & độ phân giải cao (tối ưu cho iPhone)
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    readerEl.innerHTML = '';
+                    const video = document.createElement('video');
+                    video.setAttribute('playsinline', '');
+                    video.setAttribute('autoplay', '');
+                    video.setAttribute('muted', '');
+                    video.muted = true;
+                    video.style.width = '100%';
+                    video.style.height = '100%';
+                    video.style.objectFit = 'cover';
+                    readerEl.appendChild(video);
+
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: { ideal: 'environment' },
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 }
+                        },
+                        audio: false
+                    });
+                    directVideoStream = stream;
+                    video.srcObject = stream;
+                    await video.play();
+
+                    // Bật lấy nét liên tục nếu thiết bị hỗ trợ
+                    const track = stream.getVideoTracks()[0];
+                    if (track && track.getCapabilities) {
+                        const caps = track.getCapabilities();
+                        if (caps.focusMode && caps.focusMode.includes('continuous')) {
+                            try {
+                                await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+                            } catch {}
+                        }
+                    }
+
+                    isQrScanning = true;
+                    setScannerZoom(scannerZoomLevel);
+                    startFastJsQrLoop();
+                    return;
+                }
+
+                // Fallback về Html5Qrcode nếu trình duyệt quá cũ
+                if (typeof Html5Qrcode === 'undefined') {
+                    showToast('Chưa tải được thư viện quét QR. Hãy kiểm tra mạng.', 'error');
+                    return;
+                }
                 html5QrScanner = new Html5Qrcode('cccdQrReader', {
                     verbose: false,
-                    experimentalFeatures: {
-                        useBarCodeDetectorIfSupported: true
-                    }
+                    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
                 });
                 isQrScanning = true;
 
                 await html5QrScanner.start(
                     { facingMode: 'environment' },
                     {
-                        fps: 12,
+                        fps: 15,
                         aspectRatio: 1.0,
                         disableFlip: false,
                         videoConstraints: {
                             facingMode: 'environment',
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 }
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 }
                         }
                     },
                     (decodedText) => {
-                        const rawInp = document.getElementById('resRawQrInput');
-                        if (rawInp) rawInp.value = decodedText;
-                        const parsed = parseCccdQrText(decodedText);
-                        if (parsed) {
-                            applyParsedCccdToForm(parsed);
-                            closeFullscreenCccdScanner();
-                        } else {
-                            showToast('Đã đọc QR nhưng không đúng định dạng CCCD. Đã điền chuỗi vào ô bên dưới để kiểm tra.', 'error');
+                        if (!onQrDecodedSuccess(decodedText)) {
+                            showToast('Đã đọc QR nhưng không đúng định dạng CCCD.', 'error');
                         }
                     },
                     () => {}
@@ -5859,6 +6035,15 @@
             if (torchBtn) {
                 torchBtn.className = 'w-10 h-10 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center border border-white/15 active:scale-95 transition';
             }
+            if (directVideoStream) {
+                try {
+                    directVideoStream.getTracks().forEach(t => t.stop());
+                } catch {}
+                directVideoStream = null;
+            }
+            const readerEl = document.getElementById('cccdQrReader');
+            if (readerEl) readerEl.innerHTML = '';
+
             if (html5QrScanner && isQrScanning) {
                 try {
                     await html5QrScanner.stop();
@@ -6068,6 +6253,317 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        // ==========================================
+        // QUICK PHOTO GALLERY (10 ẢNH GỬI FACEBOOK)
+        // ==========================================
+        const MAX_GALLERY_PHOTOS = 10;
+
+        function ensureSelectedGalleryProp() {
+            if (!selectedGalleryPropId || !properties.some(p => p.id === selectedGalleryPropId)) {
+                selectedGalleryPropId = properties[0]?.id || '';
+            }
+            return selectedGalleryPropId;
+        }
+
+        function getGalleryPhotos(propId) {
+            return Array.isArray(quickGallery[propId]) ? quickGallery[propId] : [];
+        }
+
+        function updateGalleryBadge() {
+            const badge = document.getElementById('tabGalleryBadge');
+            if (!badge) return;
+            const total = Object.values(quickGallery).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+            if (total > 0) {
+                badge.textContent = String(total);
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function selectGalleryProp(propId) {
+            selectedGalleryPropId = propId;
+            renderGalleryView();
+        }
+
+        function renderGalleryView() {
+            const propId = ensureSelectedGalleryProp();
+            const prop = properties.find(p => p.id === propId);
+            const photos = getGalleryPhotos(propId);
+            updateGalleryBadge();
+
+            const tabsEl = document.getElementById('galleryPropertyTabs');
+            if (tabsEl) {
+                tabsEl.innerHTML = properties.map(p => {
+                    const count = getGalleryPhotos(p.id).length;
+                    const active = p.id === propId;
+                    return `
+                        <button type="button" onclick="selectGalleryProp('${escapeHtml(p.id)}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 border transition ${active ? 'bg-[#0A3832] text-[#E6C66A] border-[#0A3832] shadow-sm' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+                            <span>${escapeHtml(p.name)}</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-white/15 text-[#E6C66A]' : 'bg-slate-200/80 text-slate-600'}">${count}/${MAX_GALLERY_PHOTOS}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const countPill = document.getElementById('galleryCountPill');
+            if (countPill) {
+                countPill.textContent = `${photos.length} / ${MAX_GALLERY_PHOTOS} ảnh`;
+                countPill.className = photos.length >= MAX_GALLERY_PHOTOS
+                    ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0'
+                    : 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0';
+            }
+
+            const titleEl = document.getElementById('galleryGridTitle');
+            if (titleEl) {
+                titleEl.innerHTML = `<i class="fa-regular fa-images text-[#B8892E]"></i><span>Album căn ${escapeHtml(prop ? prop.name : '')}</span>`;
+            }
+
+            const captionEl = document.getElementById('galleryCaptionInput');
+            if (captionEl) {
+                captionEl.value = galleryCaptions[propId] || (prop ? `Dạ em gửi anh/chị hình ảnh thực tế căn ${prop.name} ạ. Anh/chị xem cần thêm thông tin nhắn em nhé!` : '');
+            }
+
+            const clearBtn = document.getElementById('btnClearPropGallery');
+            if (clearBtn) clearBtn.classList.toggle('hidden', photos.length === 0);
+
+            const grid = document.getElementById('galleryGrid');
+            if (!grid) return;
+
+            if (photos.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-regular fa-image text-xl"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Chưa có ảnh nào cho căn ${escapeHtml(prop ? prop.name : '')}</p>
+                        <p class="text-xs text-slate-400 mt-1">Nhấn "Thêm ảnh cho căn đang chọn" để lưu tối đa ${MAX_GALLERY_PHOTOS} ảnh gửi nhanh qua Facebook.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = photos.map((ph, idx) => `
+                <div class="group relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm flex flex-col">
+                    <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                        <img src="${ph.dataUrl}" alt="${escapeHtml(ph.name || `Ảnh ${idx + 1}`)}" class="w-full h-full object-cover">
+                        <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">#${idx + 1}</span>
+                        <button type="button" onclick="deleteGalleryPhoto('${escapeHtml(propId)}', '${escapeHtml(ph.id)}')" title="Xóa ảnh" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] flex items-center justify-center shadow transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="p-2 flex items-center gap-1.5 bg-white">
+                        <button type="button" onclick="copyGalleryPhotoToClipboard('${escapeHtml(propId)}', '${escapeHtml(ph.id)}')" class="flex-1 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                        <button type="button" onclick="shareSingleGalleryPhoto('${escapeHtml(propId)}', '${escapeHtml(ph.id)}')" title="Gửi nhanh (Messenger / Zalo)" class="w-7 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-share-nodes text-[11px]"></i>
+                        </button>
+                        <button type="button" onclick="downloadGalleryPhoto('${escapeHtml(propId)}', '${escapeHtml(ph.id)}')" title="Tải về" class="w-7 h-7 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-download text-[11px]"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            const ratio = Math.min(maxDim / width, maxDim / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleGalleryUpload(event) {
+            const files = Array.from(event.target?.files || []);
+            event.target.value = '';
+            if (!files.length) return;
+
+            const propId = ensureSelectedGalleryProp();
+            if (!propId) return;
+
+            const currentList = getGalleryPhotos(propId);
+            const remainingSlots = MAX_GALLERY_PHOTOS - currentList.length;
+            if (remainingSlots <= 0) {
+                showToast(`Mỗi căn chỉ lưu tối đa ${MAX_GALLERY_PHOTOS} ảnh! Hãy xóa bớt trước khi thêm.`, 'error');
+                return;
+            }
+
+            const toProcess = files.slice(0, remainingSlots);
+            let addedCount = 0;
+
+            for (const file of toProcess) {
+                try {
+                    const dataUrl = await compressImageFileToDataUrl(file, 960, 0.72);
+                    currentList.push({
+                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        name: file.name || `photo-${currentList.length + 1}.jpg`,
+                        dataUrl,
+                        createdAt: Date.now()
+                    });
+                    addedCount++;
+                } catch (err) {
+                    console.warn('Compress image error:', err);
+                }
+            }
+
+            quickGallery[propId] = currentList;
+            try {
+                localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(quickGallery));
+            } catch {
+                showToast('Bộ nhớ trình duyệt đã đầy! Hãy xóa bớt ảnh cũ hoặc giảm số lượng ảnh.', 'error');
+            }
+
+            renderGalleryView();
+            if (files.length > remainingSlots) {
+                showToast(`Đã thêm ${addedCount} ảnh (đã chạm giới hạn ${MAX_GALLERY_PHOTOS} ảnh/căn).`, 'success');
+            } else {
+                showToast(`Đã lưu ${addedCount} ảnh gửi nhanh!`, 'success');
+            }
+        }
+
+        function saveGalleryCaption() {
+            const propId = ensureSelectedGalleryProp();
+            if (!propId) return;
+            galleryCaptions[propId] = document.getElementById('galleryCaptionInput')?.value || '';
+            localStorage.setItem(STORAGE_KEYS.GALLERY_CAPTIONS, JSON.stringify(galleryCaptions));
+        }
+
+        function copyGalleryCaption() {
+            const txt = document.getElementById('galleryCaptionInput')?.value || '';
+            if (!txt.trim()) return showToast('Chưa có lời chào để copy!', 'error');
+            copyTextFallback(txt);
+            showToast('Đã copy lời chào! Dán vào Facebook Messenger gửi khách.', 'success');
+        }
+
+        function deleteGalleryPhoto(propId, imgId) {
+            quickGallery[propId] = getGalleryPhotos(propId).filter(i => i.id !== imgId);
+            localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(quickGallery));
+            renderGalleryView();
+            showToast('Đã xóa ảnh khỏi album.', 'success');
+        }
+
+        function confirmClearPropertyGallery() {
+            const propId = ensureSelectedGalleryProp();
+            const propName = properties.find(p => p.id === propId)?.name || '';
+            openConfirmModal('Xóa toàn bộ ảnh?', `Xóa hết ảnh trong album gửi nhanh của căn ${propName}?`, () => {
+                quickGallery[propId] = [];
+                localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(quickGallery));
+                renderGalleryView();
+                showToast(`Đã xóa album căn ${propName}.`, 'success');
+            });
+        }
+
+        async function dataUrlToPngBlob(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Blob error')), 'image/png');
+                };
+                img.onerror = reject;
+                img.src = dataUrl;
+            });
+        }
+
+        async function dataUrlToJpegFile(dataUrl, fileName = 'verahouse.jpg') {
+            const res = await fetch(dataUrl);
+            const blob = await res.blob();
+            return new File([blob], fileName, { type: 'image/jpeg' });
+        }
+
+        async function copyGalleryPhotoToClipboard(propId, imgId) {
+            const photo = getGalleryPhotos(propId).find(i => i.id === imgId);
+            if (!photo) return;
+            try {
+                if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+                    const pngBlob = await dataUrlToPngBlob(photo.dataUrl);
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+                    showToast('Đã copy ảnh! Mở Facebook Messenger và bấm Dán (Ctrl+V).', 'success');
+                    return;
+                }
+            } catch (e) {
+                console.warn('Clipboard image write failed:', e);
+            }
+            downloadGalleryPhoto(propId, imgId);
+            showToast('Trình duyệt không cho copy ảnh trực tiếp — đã tải ảnh về máy để bạn gửi.', 'success');
+        }
+
+        function downloadGalleryPhoto(propId, imgId) {
+            const photo = getGalleryPhotos(propId).find(i => i.id === imgId);
+            if (!photo) return;
+            const a = document.createElement('a');
+            a.href = photo.dataUrl;
+            a.download = photo.name || 'verahouse-photo.jpg';
+            a.click();
+        }
+
+        async function shareSingleGalleryPhoto(propId, imgId) {
+            const photo = getGalleryPhotos(propId).find(i => i.id === imgId);
+            if (!photo) return;
+            try {
+                const file = await dataUrlToJpegFile(photo.dataUrl, photo.name || 'verahouse.jpg');
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        text: document.getElementById('galleryCaptionInput')?.value || ''
+                    });
+                    return;
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+            downloadGalleryPhoto(propId, imgId);
+            showToast('Đã tải ảnh về để gửi qua Facebook Messenger.', 'success');
+        }
+
+        async function shareAllPropertyPhotos() {
+            const propId = ensureSelectedGalleryProp();
+            const photos = getGalleryPhotos(propId);
+            if (photos.length === 0) {
+                return showToast('Album căn này chưa có ảnh nào!', 'error');
+            }
+            try {
+                const files = await Promise.all(
+                    photos.map((ph, idx) => dataUrlToJpegFile(ph.dataUrl, `verahouse-${idx + 1}.jpg`))
+                );
+                if (navigator.canShare && navigator.canShare({ files })) {
+                    await navigator.share({
+                        files,
+                        text: document.getElementById('galleryCaptionInput')?.value || ''
+                    });
+                    return;
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+            showToast('Thiết bị này chưa hỗ trợ gửi nhiều ảnh 1 lần — hãy bấm Copy hoặc Chia sẻ từng ảnh.', 'error');
         }
 
         window.addEventListener('DOMContentLoaded', initApp);
