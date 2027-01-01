@@ -2048,10 +2048,75 @@
                     console.warn('Firebase onSnapshot error:', err);
                     updateSyncBadge('offline', 'Lỗi đồng bộ', err?.message || 'Kiểm tra lại Firestore Rules.');
                 });
+
+                // Lắng nghe riêng album ảnh cho từng căn (tránh chạm giới hạn 1MB của document main)
+                if (typeof window.subscribeGalleryFromFirestore === 'function') {
+                    window.subscribeGalleryFromFirestore();
+                }
             } catch (e) {
                 console.warn('Firebase init error:', e);
                 window.__fbState.lastError = e?.message || String(e);
                 updateSyncBadge('offline', 'Lưu cục bộ', e?.message || 'Lỗi khởi tạo Firebase.');
+            }
+        };
+
+        window.__fbState.galleryUnsubs = {};
+
+        window.subscribeGalleryFromFirestore = function () {
+            if (!window.__fbState.db || !window.__fbState.user || !Array.isArray(properties)) return;
+            Object.values(window.__fbState.galleryUnsubs || {}).forEach(fn => {
+                try { fn(); } catch {}
+            });
+            window.__fbState.galleryUnsubs = {};
+
+            properties.forEach(p => {
+                const gRef = doc(window.__fbState.db, 'artifacts', window.__fbState.roomId, 'public', 'data', 'app_state', `gallery_${p.id}`);
+                window.__fbState.galleryUnsubs[p.id] = onSnapshot(gRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const d = snap.data() || {};
+                    let changed = false;
+                    if (Array.isArray(d.photos)) {
+                        quickGallery[p.id] = d.photos;
+                        changed = true;
+                    }
+                    if (typeof d.caption === 'string') {
+                        galleryCaptions[p.id] = d.caption;
+                        changed = true;
+                    }
+                    if (changed) {
+                        try {
+                            localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(quickGallery));
+                            localStorage.setItem(STORAGE_KEYS.GALLERY_CAPTIONS, JSON.stringify(galleryCaptions));
+                        } catch {}
+                        if (typeof updateGalleryBadge === 'function') updateGalleryBadge();
+                        if (selectedGalleryPropId === p.id && !document.getElementById('viewGallery')?.classList.contains('hidden')) {
+                            if (typeof renderGalleryView === 'function') renderGalleryView();
+                        }
+                    }
+                });
+            });
+        };
+
+        window.pushGalleryPropToFirebase = async function (propId, showSuccessToast = false) {
+            if (!window.__fbState.db || !window.__fbState.user || !propId) return;
+            try {
+                const gRef = doc(window.__fbState.db, 'artifacts', window.__fbState.roomId, 'public', 'data', 'app_state', `gallery_${propId}`);
+                const photos = Array.isArray(quickGallery[propId]) ? quickGallery[propId] : [];
+                const caption = galleryCaptions[propId] || '';
+                await setDoc(gRef, {
+                    propertyId: propId,
+                    photos,
+                    caption,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                if (showSuccessToast && typeof showToast === 'function') {
+                    showToast('Đã đồng bộ album ảnh lên Firestore!', 'success');
+                }
+            } catch (e) {
+                console.warn('Firestore gallery push error:', e);
+                if (typeof showToast === 'function') {
+                    showToast('Lỗi đẩy ảnh lên Firestore (có thể vượt 1MB/căn hoặc sai Rules).', 'error');
+                }
             }
         };
 
@@ -6416,7 +6481,7 @@
 
             for (const file of toProcess) {
                 try {
-                    const dataUrl = await compressImageFileToDataUrl(file, 960, 0.72);
+                    const dataUrl = await compressImageFileToDataUrl(file, 760, 0.62);
                     currentList.push({
                         id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         name: file.name || `photo-${currentList.length + 1}.jpg`,
@@ -6435,6 +6500,9 @@
             } catch {
                 showToast('Bộ nhớ trình duyệt đã đầy! Hãy xóa bớt ảnh cũ hoặc giảm số lượng ảnh.', 'error');
             }
+            if (typeof window.pushGalleryPropToFirebase === 'function') {
+                window.pushGalleryPropToFirebase(propId, true);
+            }
 
             renderGalleryView();
             if (files.length > remainingSlots) {
@@ -6449,6 +6517,9 @@
             if (!propId) return;
             galleryCaptions[propId] = document.getElementById('galleryCaptionInput')?.value || '';
             localStorage.setItem(STORAGE_KEYS.GALLERY_CAPTIONS, JSON.stringify(galleryCaptions));
+            if (typeof window.pushGalleryPropToFirebase === 'function') {
+                window.pushGalleryPropToFirebase(propId, false);
+            }
         }
 
         function copyGalleryCaption() {
@@ -6461,6 +6532,9 @@
         function deleteGalleryPhoto(propId, imgId) {
             quickGallery[propId] = getGalleryPhotos(propId).filter(i => i.id !== imgId);
             localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(quickGallery));
+            if (typeof window.pushGalleryPropToFirebase === 'function') {
+                window.pushGalleryPropToFirebase(propId, false);
+            }
             renderGalleryView();
             showToast('Đã xóa ảnh khỏi album.', 'success');
         }
@@ -6471,6 +6545,9 @@
             openConfirmModal('Xóa toàn bộ ảnh?', `Xóa hết ảnh trong album gửi nhanh của căn ${propName}?`, () => {
                 quickGallery[propId] = [];
                 localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(quickGallery));
+                if (typeof window.pushGalleryPropToFirebase === 'function') {
+                    window.pushGalleryPropToFirebase(propId, false);
+                }
                 renderGalleryView();
                 showToast(`Đã xóa album căn ${propName}.`, 'success');
             });
