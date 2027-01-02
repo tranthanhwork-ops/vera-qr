@@ -24,6 +24,8 @@
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <!-- jsQR Fallback Decoder (Ảnh chụp / Upload CCCD nét cao) -->
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <!-- jsPDF (Xuất file PDF trực tiếp trên Mobile & Desktop) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -2077,35 +2079,37 @@
     <!-- ==================== MODAL: BOOKING CONFIRMATION PDF VOUCHER ==================== -->
     <div id="bookingVoucherModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-2 sm:p-4 bg-[#062420]/75 backdrop-blur-sm overflow-y-auto">
         <div class="bg-[#fcfaf6] rounded-3xl shadow-2xl border border-[#C5A059]/45 w-full max-w-3xl my-auto modal-animate overflow-hidden flex flex-col max-h-[94vh]">
-            <div class="no-print px-5 py-3.5 bg-[#0A3832] text-white flex flex-wrap items-center justify-between gap-2 border-b border-[#C5A059]/30 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-file-pdf text-[#E6C66A] text-lg"></i>
-                    <div>
-                        <h3 class="text-sm sm:text-base font-bold leading-tight">Phiếu Xác Nhận Đặt Phòng</h3>
-                        <p id="voucherModalCodeSubtitle" class="text-[11px] text-[#E6C66A] font-mono">Mã đơn: —</p>
+            <div class="no-print px-4 sm:px-5 py-3 bg-[#0A3832] text-white border-b border-[#C5A059]/30 shrink-0 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <i class="fa-solid fa-file-pdf text-[#E6C66A] text-lg shrink-0"></i>
+                        <div class="min-w-0">
+                            <h3 class="text-sm sm:text-base font-bold leading-tight truncate">Phiếu Xác Nhận Đặt Phòng</h3>
+                            <p id="voucherModalCodeSubtitle" class="text-[11px] text-[#E6C66A] font-mono truncate">Mã đơn: —</p>
+                        </div>
                     </div>
-                </div>
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <button type="button" onclick="copyCurrentVoucherSummary()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-                        <i class="fa-regular fa-copy"></i>
-                        <span class="hidden sm:inline">Copy tóm tắt</span>
+                    <button type="button" onclick="closeBookingVoucherModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 hover:text-white flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
                     </button>
-                    <button type="button" onclick="downloadVoucherImage()" id="btnDownloadVoucherImg" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="copyCurrentVoucherSummary()" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copy</span>
+                    </button>
+                    <button type="button" onclick="downloadVoucherImage()" id="btnDownloadVoucherImg" class="py-2 px-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
                         <i class="fa-regular fa-image"></i>
                         <span>Lưu IMG</span>
                     </button>
-                    <button type="button" onclick="printBookingVoucherPDF()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8892E] hover:brightness-105 text-[#062420] text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                        <i class="fa-solid fa-print"></i>
-                        <span>Xuất PDF / In</span>
-                    </button>
-                    <button type="button" onclick="closeBookingVoucherModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 hover:text-white flex items-center justify-center transition">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button type="button" onclick="downloadVoucherPDF()" id="btnDownloadVoucherPdf" class="py-2 px-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8892E] hover:brightness-105 text-[#062420] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Lưu PDF</span>
                     </button>
                 </div>
             </div>
 
             <div class="p-3 sm:p-6 overflow-y-auto flex-1 timeline-scroll bg-slate-200/60">
-                <div id="bookingVoucherPrintArea" class="bg-white rounded-2xl shadow-lg border border-slate-200 max-w-2xl mx-auto p-6 sm:p-8 text-slate-800 space-y-6">
+                <div id="bookingVoucherPrintArea" class="bg-white rounded-2xl shadow-lg border border-slate-200 max-w-2xl mx-auto p-4 sm:p-8 text-slate-800 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-[#0A3832]">
                         <div class="flex items-center gap-3.5">
                             <div class="w-14 h-14 rounded-2xl bg-white border-2 border-[#D4AF37] p-1 flex items-center justify-center shrink-0">
@@ -3691,6 +3695,59 @@
             document.getElementById('bookingVoucherModal').classList.remove('hidden');
         }
         function closeBookingVoucherModal() { activeVoucherBookingId = null; document.getElementById('bookingVoucherModal')?.classList.add('hidden'); }
+        async function downloadVoucherPDF() {
+            const b = bookings.find(i => i.id === activeVoucherBookingId);
+            const btn = document.getElementById('btnDownloadVoucherPdf');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Đang tạo...</span>'; }
+            try {
+                const canvas = await renderVoucherToCanvas();
+                if (!canvas) throw new Error('Không thể tạo nội dung phiếu');
+                const jsPDFCtor = window.jspdf?.jsPDF;
+                if (!jsPDFCtor) {
+                    printBookingVoucherPDF();
+                    return;
+                }
+                const imgData = canvas.toDataURL('image/png', 0.96);
+                const pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pageW = pdf.internal.pageSize.getWidth();
+                const pageH = pdf.internal.pageSize.getHeight();
+                const margin = 10;
+                const maxW = pageW - margin * 2;
+                const maxH = pageH - margin * 2;
+                let renderW = maxW;
+                let renderH = (canvas.height * renderW) / canvas.width;
+                if (renderH > maxH) {
+                    renderH = maxH;
+                    renderW = (canvas.width * renderH) / canvas.height;
+                }
+                const x = (pageW - renderW) / 2;
+                const y = margin;
+                pdf.addImage(imgData, 'PNG', x, y, renderW, renderH, undefined, 'FAST');
+
+                const fileName = `phieu-dat-phong-${b?.bookingCode || 'verahouse'}.pdf`;
+                const pdfBlob = pdf.output('blob');
+                const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+                if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: `Phiếu đặt phòng ${b?.bookingCode || ''}` });
+                        showToast('Đã mở chia sẻ/lưu file PDF!', 'success');
+                        return;
+                    } catch (err) {
+                        if (err?.name === 'AbortError') return;
+                    }
+                }
+                pdf.save(fileName);
+                showToast(`Đã tải xuống ${fileName}!`, 'success');
+            } catch (e) {
+                console.warn('PDF export error:', e);
+                showToast('Không thể tạo PDF trực tiếp, đang mở chế độ In...', 'error');
+                printBookingVoucherPDF();
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            }
+        }
         function printBookingVoucherPDF() {
             const area = document.getElementById('bookingVoucherPrintArea');
             if (!area) return;
@@ -4067,7 +4124,7 @@
                 showToast(`Đã lưu ảnh ${fileName}!`, 'success');
             } catch (e) {
                 console.warn('Voucher IMG export error:', e);
-                showToast('Thiết bị chặn xuất ảnh trực tiếp, hãy dùng "Xuất PDF / In".', 'error');
+                showToast('Thiết bị chặn xuất ảnh trực tiếp, hãy dùng "Lưu PDF".', 'error');
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
             }
