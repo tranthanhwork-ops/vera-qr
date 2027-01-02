@@ -3917,17 +3917,19 @@
             const stLabel = st.label || 'Đã đặt';
             ctx.font = '700 11.5px Inter, sans-serif';
             const stW = ctx.measureText(stLabel).width + 22;
-            roundRect(pad + 104, y + 10, stW, 22, 999);
+            const stX = pad + 110;
+            roundRect(stX, y + 10, stW, 22, 999);
             ctx.fillStyle = '#dcfce7';
             ctx.fill();
             ctx.fillStyle = '#166534';
-            ctx.fillText(stLabel, pad + 115, y + 25);
+            ctx.fillText(stLabel, stX + 11, y + 25);
 
             ctx.textAlign = 'right';
             ctx.fillStyle = '#475569';
             ctx.font = '500 12.5px Inter, sans-serif';
             const hostLabel = host ? host.name : '—';
-            ctx.fillText(`Host phụ trách: `, W - pad - 16 - ctx.measureText(hostLabel).width, y + 26);
+            const hostValW = ctx.measureText(hostLabel).width;
+            ctx.fillText('Host phụ trách:', W - pad - 16 - hostValW - 6, y + 26);
             ctx.fillStyle = '#0A3832';
             ctx.font = '700 12.5px Inter, sans-serif';
             ctx.fillText(hostLabel, W - pad - 16, y + 26);
@@ -3935,10 +3937,21 @@
 
             y += 60;
 
-            // 2 info cards
+            // 2 info cards (tự rút gọn giá trị nếu quá dài để tránh đè chữ)
             const gap = 16;
             const cardW = (contentW - gap) / 2;
-            const cardH = 136;
+            const cardH = 142;
+
+            const fitText = (text, font, maxW) => {
+                ctx.font = font;
+                const s = String(text || '');
+                if (ctx.measureText(s).width <= maxW) return s;
+                let out = s;
+                while (out.length > 1 && ctx.measureText(out + '…').width > maxW) {
+                    out = out.slice(0, -1);
+                }
+                return out + '…';
+            };
 
             const drawInfoCard = (x, title, pairs) => {
                 roundRect(x, y, cardW, cardH, 12);
@@ -3955,15 +3968,18 @@
                 let py = y + 48;
                 pairs.forEach(([k, v, highlight]) => {
                     ctx.fillStyle = '#64748b';
-                    ctx.font = '400 12px Inter, sans-serif';
+                    ctx.font = '400 11.5px Inter, sans-serif';
+                    const keyW = ctx.measureText(k).width;
                     ctx.fillText(k, x + 16, py);
 
+                    const maxValW = Math.max(60, cardW - 32 - keyW - 10);
+                    const safeVal = fitText(v, '700 11.5px Inter, sans-serif', maxValW);
                     ctx.textAlign = 'right';
                     ctx.fillStyle = highlight || '#0f172a';
-                    ctx.font = '700 12px Inter, sans-serif';
-                    ctx.fillText(v, x + cardW - 16, py);
+                    ctx.font = '700 11.5px Inter, sans-serif';
+                    ctx.fillText(safeVal, x + cardW - 16, py);
                     ctx.textAlign = 'left';
-                    py += 22;
+                    py += 24;
                 });
             };
 
