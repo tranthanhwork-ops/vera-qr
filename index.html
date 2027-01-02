@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#0A3832">
-    <link rel="apple-touch-icon" sizes="512x512" href="512x512.jpg">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230A3832'/%3E%3Ctext x='50' y='67' font-family='sans-serif' font-weight='800' font-size='56' fill='%23E6C66A' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230A3832'/%3E%3Ctext x='50' y='67' font-family='sans-serif' font-weight='800' font-size='56' fill='%23E6C66A' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -24,6 +24,8 @@
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <!-- jsQR Fallback Decoder (Ảnh chụp / Upload CCCD nét cao) -->
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <!-- html2canvas (Chụp phiếu xác nhận chuẩn A4 nét cao) -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <!-- jsPDF (Xuất file PDF trực tiếp trên Mobile & Desktop) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
@@ -182,22 +184,34 @@
                 display: none !important;
             }
         }
+        .voucher-export-host {
+            position: fixed; left: -99999px; top: 0;
+            width: 794px; background: #ffffff; pointer-events: none; z-index: -1;
+        }
+        .img-preview-overlay {
+            position: fixed; inset: 0; z-index: 200;
+            background: rgba(0, 0, 0, 0.9); display: none;
+            flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px;
+        }
+        .img-preview-overlay.open { display: flex; }
+        .img-preview-overlay img {
+            max-width: 100%; max-height: 74dvh; border-radius: 12px; background: #ffffff;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- ==================== LOGIN SCREEN (MULTI-HOST) ==================== -->
-    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-[#062420]" style="background-image: linear-gradient(135deg, rgba(6, 36, 32, 0.88), rgba(10, 56, 50, 0.82)), url('verahouse-bg.jpg'); background-size: cover; background-position: center;">
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-[#062420]" style="background-image: linear-gradient(135deg, #062420 0%, #0A3832 55%, #05211d 100%);">
         <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 my-auto modal-animate border border-[#C5A059]/30">
             <div class="md:col-span-5 bg-gradient-to-br from-[#0A3832] via-[#0d463f] to-[#05211d] text-white p-8 flex flex-col justify-between items-center text-center relative overflow-hidden">
                 <div class="w-full flex flex-col items-center">
                     <div class="w-24 h-24 rounded-2xl bg-white p-2 shadow-lg flex items-center justify-center mb-5 border-2 border-[#D4AF37]/60">
                         <img
                             id="veraLogoImg"
-                            src="verahouse-logo.png"
+                            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='32' fill='%230A3832'/%3E%3Ctext x='90' y='105' font-family='Inter,sans-serif' font-weight='800' font-size='48' fill='%23E6C66A' text-anchor='middle'%3EVERA%3C/text%3E%3C/svg%3E"
                             alt="VeraHouse Logo"
                             class="w-full h-full object-contain rounded-xl"
-                            onerror="this.onerror=null; this.src='https://placehold.co/180x180/0A3832/E6C66A?text=VERA';"
                         >
                     </div>
                     <h1 class="text-2xl font-bold leading-tight text-center tracking-tight">Quản Lý Booking<br><span class="text-[#E6C66A]">VeraHouse</span></h1>
@@ -311,10 +325,9 @@
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-sm shrink-0 border border-[#D4AF37]/60">
                                     <img
-                                        src="verahouse-logo.png"
+                                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='16' fill='%230A3832'/%3E%3Ctext x='40' y='54' font-family='Inter,sans-serif' font-weight='800' font-size='44' fill='%23E6C66A' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E"
                                         alt="VeraHouse"
                                         class="w-full h-full object-contain rounded-lg"
-                                        onerror="this.onerror=null; this.src='https://placehold.co/80x80/0A3832/E6C66A?text=V';"
                                     >
                                 </div>
                                 <div>
@@ -416,36 +429,36 @@
                 </div>
 
                 <!-- Main Navigation Tabs + Add Booking Button -->
-                <div class="flex items-center justify-between gap-2 border-t border-white/10 pt-1">
-                    <div class="flex items-center gap-0.5 overflow-x-auto no-scrollbar min-w-0">
-                        <button type="button" id="tabBtnBookings" onclick="switchTab('bookings')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-[#E6C66A] text-[#E6C66A] flex items-center gap-1.5 whitespace-nowrap transition">
+                <div class="flex items-center justify-between gap-3 border-t border-white/10 pt-1">
+                    <div class="flex-1 flex items-center gap-0.5 overflow-x-auto no-scrollbar min-w-0">
+                        <button type="button" id="tabBtnBookings" onclick="switchTab('bookings')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-[#E6C66A] text-[#E6C66A] flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-calendar-days"></i> Lịch Booking
                         </button>
-                        <button type="button" id="tabBtnCodes" onclick="switchTab('codes')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnCodes" onclick="switchTab('codes')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-receipt"></i> Mã đơn ĐP
                         </button>
-                        <button type="button" id="tabBtnGallery" onclick="switchTab('gallery')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnGallery" onclick="switchTab('gallery')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-brands fa-facebook-messenger"></i> Ảnh
                             <span id="tabGalleryBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500 text-white font-bold">0</span>
                         </button>
-                        <button type="button" id="tabBtnResidency" onclick="switchTab('residency')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnResidency" onclick="switchTab('residency')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-id-card"></i> Khai Báo LT
                         </button>
-                        <button type="button" id="tabBtnStats" onclick="switchTab('stats')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnStats" onclick="switchTab('stats')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-chart-pie"></i> Thống kê
                         </button>
-                        <button type="button" id="tabBtnCustomers" onclick="switchTab('customers')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnCustomers" onclick="switchTab('customers')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-address-book"></i> Khách hàng
                             <span id="tabCustomersBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold">0</span>
                         </button>
-                        <button type="button" id="tabBtnSales" onclick="switchTab('sales')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnSales" onclick="switchTab('sales')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-tags"></i> Sale
                             <span id="tabPendingBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold">0</span>
                         </button>
-                        <button type="button" id="tabBtnInventory" onclick="switchTab('inventory')" class="px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnInventory" onclick="switchTab('inventory')" class="px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-boxes-stacked"></i> Tồn kho
                         </button>
-                        <button type="button" id="tabBtnAudit" onclick="openAuditLogModal()" class="hidden px-3 py-2.5 text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition">
+                        <button type="button" id="tabBtnAudit" onclick="openAuditLogModal()" class="hidden px-2 py-2.5 text-xs xl:text-sm font-semibold border-b-2 border-transparent text-emerald-100/75 hover:text-white flex items-center gap-1.5 whitespace-nowrap transition shrink-0">
                             <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử chỉnh sửa
                             <span id="auditCountBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold">0</span>
                         </button>
@@ -1627,7 +1640,7 @@
                         <i class="fa-solid fa-user-plus text-sky-600"></i> TẠO TÀI KHOẢN HOST MỚI
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input type="text" id="adminNewHostName" required placeholder="Tên hiển thị (VD: Host 4 - Minh Anh)" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                        <input type="text" id="adminNewHostName" required placeholder="Tên hiển thị (VD: Minh Anh)" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
                         <input type="text" id="adminNewHostUsername" required placeholder="Tài khoản (VD: minhanh.host)" class="px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2113,7 +2126,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-[#0A3832]">
                         <div class="flex items-center gap-3.5">
                             <div class="w-14 h-14 rounded-2xl bg-white border-2 border-[#D4AF37] p-1 flex items-center justify-center shrink-0">
-                                <img src="verahouse-logo.png" alt="VeraHouse" class="w-full h-full object-contain rounded-xl" onerror="this.onerror=null; this.src='https://placehold.co/100x100/0A3832/E6C66A?text=V';">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230A3832'/%3E%3Ctext x='50' y='67' font-family='Inter,sans-serif' font-weight='800' font-size='56' fill='%23E6C66A' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E" alt="VeraHouse" class="w-full h-full object-contain rounded-xl">
                             </div>
                             <div>
                                 <div class="text-xl font-extrabold tracking-tight text-[#0A3832]">VERAHOUSE</div>
@@ -2140,21 +2153,21 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-[#B8892E]">Thông tin khách hàng</div>
-                            <div class="space-y-1 text-xs">
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Họ và tên:</span><strong id="vGuestName" class="text-slate-900 text-right">—</strong></div>
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Số điện thoại:</span><strong id="vGuestPhone" class="text-slate-900 font-mono text-right">—</strong></div>
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Số lượng khách:</span><strong id="vGuestCount" class="text-slate-900 text-right">2 khách</strong></div>
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Nguồn đặt:</span><span id="vSource" class="text-slate-700 font-medium text-right">—</strong></div>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Họ và tên:</span><strong id="vGuestName" class="text-slate-900 text-right">—</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Số điện thoại:</span><strong id="vGuestPhone" class="text-slate-900 font-mono text-right">—</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Số lượng khách:</span><strong id="vGuestCount" class="text-slate-900 text-right">2 khách</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Nguồn đặt:</span><span id="vSource" class="text-slate-700 font-medium text-right">—</span></div>
                             </div>
                         </div>
 
                         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-[#B8892E]">Thông tin lưu trú</div>
-                            <div class="space-y-1 text-xs">
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Căn nhà / Phòng:</span><strong id="vPropertyName" class="text-[#0A3832] text-right">—</strong></div>
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Nhận phòng (Check-in):</span><strong id="vCheckIn" class="text-slate-900 text-right">— (từ 14:00)</strong></div>
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Trả phòng (Check-out):</span><strong id="vCheckOut" class="text-slate-900 text-right">— (trước 12:00)</strong></div>
-                                <div class="flex justify-between gap-2"><span class="text-slate-500">Thời gian lưu trú:</span><strong id="vNights" class="text-[#0A3832] text-right">1 đêm</strong></div>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Căn nhà / Phòng:</span><strong id="vPropertyName" class="text-[#0A3832] text-right">—</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 whitespace-nowrap shrink-0">Check-in:</span><strong id="vCheckIn" class="text-slate-900 text-right whitespace-nowrap">— (từ 14:00)</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 whitespace-nowrap shrink-0">Check-out:</span><strong id="vCheckOut" class="text-slate-900 text-right whitespace-nowrap">— (trước 12:00)</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Thời gian lưu trú:</span><strong id="vNights" class="text-[#0A3832] text-right whitespace-nowrap">1 đêm</strong></div>
                             </div>
                         </div>
                     </div>
@@ -2214,6 +2227,17 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div id="voucherExportHost" class="voucher-export-host"></div>
+
+    <div id="voucherImgPreviewOverlay" class="img-preview-overlay">
+        <div class="text-white text-xs sm:text-sm font-semibold text-center">Nhấn giữ ảnh để lưu vào Ảnh (Photos)</div>
+        <img id="voucherImgPreviewEl" alt="Phiếu xác nhận đặt phòng" />
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="shareVoucherPreviewImage()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8892E] text-[#062420] text-xs sm:text-sm font-bold shadow-md">Chia sẻ / Lưu</button>
+            <button type="button" onclick="closeVoucherImgPreview()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold">Đóng</button>
         </div>
     </div>
 
@@ -3694,7 +3718,23 @@
             document.getElementById('vNote').textContent = (b.note || '').trim();
             document.getElementById('bookingVoucherModal').classList.remove('hidden');
         }
-        function closeBookingVoucherModal() { activeVoucherBookingId = null; document.getElementById('bookingVoucherModal')?.classList.add('hidden'); }
+        let lastVoucherImgBlob = null;
+        let lastVoucherImgFileName = '';
+        function closeBookingVoucherModal() {
+            activeVoucherBookingId = null;
+            document.getElementById('voucherImgPreviewOverlay')?.classList.remove('open');
+            document.getElementById('bookingVoucherModal')?.classList.add('hidden');
+        }
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
         async function downloadVoucherPDF() {
             const b = bookings.find(i => i.id === activeVoucherBookingId);
             const btn = document.getElementById('btnDownloadVoucherPdf');
@@ -3705,25 +3745,20 @@
                 if (!canvas) throw new Error('Không thể tạo nội dung phiếu');
                 const jsPDFCtor = window.jspdf?.jsPDF;
                 if (!jsPDFCtor) {
+                    if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
                     printBookingVoucherPDF();
                     return;
                 }
-                const imgData = canvas.toDataURL('image/png', 0.96);
+                const imgData = canvas.toDataURL('image/jpeg', 0.96);
                 const pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
                 const pageW = pdf.internal.pageSize.getWidth();
                 const pageH = pdf.internal.pageSize.getHeight();
-                const margin = 10;
-                const maxW = pageW - margin * 2;
-                const maxH = pageH - margin * 2;
-                let renderW = maxW;
-                let renderH = (canvas.height * renderW) / canvas.width;
-                if (renderH > maxH) {
-                    renderH = maxH;
-                    renderW = (canvas.width * renderH) / canvas.height;
-                }
+                const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+                const renderW = canvas.width * ratio;
+                const renderH = canvas.height * ratio;
                 const x = (pageW - renderW) / 2;
-                const y = margin;
-                pdf.addImage(imgData, 'PNG', x, y, renderW, renderH, undefined, 'FAST');
+                const y = (pageH - renderH) / 2;
+                pdf.addImage(imgData, 'JPEG', x, y, renderW, renderH);
 
                 const fileName = `phieu-dat-phong-${b?.bookingCode || 'verahouse'}.pdf`;
                 const pdfBlob = pdf.output('blob');
@@ -3732,18 +3767,22 @@
                     const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
                     if (navigator.canShare({ files: [file] })) {
                         try {
-                            await navigator.share({ files: [file], title: `Phiếu đặt phòng ${b?.bookingCode || ''}` });
-                            showToast('Đã mở chia sẻ/lưu file PDF!', 'success');
+                            await navigator.share({ files: [file], title: fileName });
+                            showToast('Đã lưu/chia sẻ PDF A4!', 'success');
                             return;
                         } catch (err) {
-                            if (err?.name === 'AbortError') return;
+                            if (err?.name === 'AbortError') {
+                                showToast('Đã hủy lưu PDF', 'info');
+                                return;
+                            }
                         }
                     }
                 }
-                pdf.save(fileName);
+                triggerBlobDownload(pdfBlob, fileName);
                 showToast(`Đã tải xuống ${fileName}!`, 'success');
             } catch (e) {
                 console.warn('PDF export error:', e);
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
                 showToast('Không thể tạo PDF trực tiếp, đang mở chế độ In...', 'error');
                 printBookingVoucherPDF();
             } finally {
@@ -3769,8 +3808,58 @@
         async function renderVoucherToCanvas() {
             const area = document.getElementById('bookingVoucherPrintArea');
             if (!area) return null;
-            if (typeof window.html2canvas === 'function') {
-                return await window.html2canvas(area, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+            const exportHost = document.getElementById('voucherExportHost');
+            if (typeof window.html2canvas === 'function' && exportHost) {
+                try {
+                    const b = bookings.find(i => i.id === activeVoucherBookingId);
+                    exportHost.innerHTML = '';
+                    const sheet = document.createElement('div');
+                    sheet.style.cssText = 'width:794px;min-height:1123px;background:#ffffff;padding:32px 36px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;';
+                    const clone = area.cloneNode(true);
+                    clone.removeAttribute('id');
+                    clone.style.cssText = 'max-width:100%;width:100%;margin:0;padding:0;box-shadow:none;border:none;border-radius:0;background:#ffffff;';
+                    // Fix html2canvas quirks on cloned elements
+                    const cloneImg = clone.querySelector('img[alt="VeraHouse"]');
+                    if (cloneImg && cloneImg.parentElement) {
+                        const logoFallback = document.createElement('div');
+                        logoFallback.style.cssText = 'width:100%;height:100%;border-radius:10px;background:#0A3832;color:#E6C66A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;line-height:1;';
+                        logoFallback.textContent = 'V';
+                        cloneImg.replaceWith(logoFallback);
+                    }
+                    const cloneCode = clone.querySelector('#vCode');
+                    if (cloneCode) {
+                        cloneCode.removeAttribute('id');
+                        cloneCode.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;padding:5px 12px;margin-top:4px;border-radius:8px;background:#0A3832;color:#E6C66A;font-family:monospace;font-weight:800;font-size:14px;line-height:1.2;';
+                    }
+                    clone.querySelectorAll('ul.list-disc').forEach(ul => {
+                        ul.style.listStyle = 'none';
+                        ul.style.paddingLeft = '0';
+                        ul.querySelectorAll('li').forEach(li => {
+                            if (!li.textContent.trim().startsWith('•')) {
+                                li.insertAdjacentText('afterbegin', '• ');
+                            }
+                        });
+                    });
+                    sheet.appendChild(clone);
+                    const footer = document.createElement('div');
+                    footer.style.cssText = 'border-top:1px dashed #dce4e0;padding-top:12px;margin-top:16px;display:flex;justify-content:space-between;font-size:11.5px;color:#64748b;';
+                    footer.innerHTML = `<span>VeraHouse • Xác nhận điện tử</span><span>Khổ A4 • Mã ${escapeHtml(b?.bookingCode || 'VERAHOUSE')}</span>`;
+                    sheet.appendChild(footer);
+                    exportHost.appendChild(sheet);
+                    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                    const captured = await window.html2canvas(sheet, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        windowWidth: 794,
+                        windowHeight: 1123
+                    });
+                    exportHost.innerHTML = '';
+                    return captured;
+                } catch (err) {
+                    console.warn('html2canvas fallback:', err);
+                    exportHost.innerHTML = '';
+                }
             }
 
             const b = bookings.find(i => i.id === activeVoucherBookingId);
@@ -3793,12 +3882,13 @@
             const ctx = canvas.getContext('2d');
 
             const roundRect = (x, y, w, h, r) => {
+                const radius = Math.max(0, Math.min(r, w / 2, h / 2));
                 ctx.beginPath();
-                ctx.moveTo(x + r, y);
-                ctx.arcTo(x + w, y, x + w, y + h, r);
-                ctx.arcTo(x + w, y + h, x, y + h, r);
-                ctx.arcTo(x, y + h, x, y, r);
-                ctx.arcTo(x, y, x + w, y, r);
+                ctx.moveTo(x + radius, y);
+                ctx.arcTo(x + w, y, x + w, y + h, radius);
+                ctx.arcTo(x + w, y + h, x, y + h, radius);
+                ctx.arcTo(x, y + h, x, y, radius);
+                ctx.arcTo(x, y, x + w, y, radius);
                 ctx.closePath();
             };
 
@@ -3847,7 +3937,11 @@
 
             const domLogo = area.querySelector('img');
             let drewLogoImg = false;
-            if (domLogo && domLogo.complete && domLogo.naturalWidth > 0) {
+            const logoSrc = domLogo?.getAttribute('src') || '';
+            const isSafeLogo = domLogo && domLogo.complete && domLogo.naturalWidth > 0
+                && !logoSrc.startsWith('data:image/svg+xml')
+                && (!/^https?:\/\//i.test(domLogo.src) || domLogo.src.startsWith(window.location.origin));
+            if (isSafeLogo) {
                 try {
                     ctx.save();
                     roundRect(pad + 4, y + 4, logoSize - 8, logoSize - 8, 10);
@@ -3858,7 +3952,10 @@
                 } catch {}
             }
             if (!drewLogoImg) {
+                roundRect(pad + 4, y + 4, logoSize - 8, logoSize - 8, 10);
                 ctx.fillStyle = '#0A3832';
+                ctx.fill();
+                ctx.fillStyle = '#E6C66A';
                 ctx.font = '800 28px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
@@ -4102,34 +4199,55 @@
                 const canvas = await renderVoucherToCanvas();
                 if (!canvas) throw new Error('Không thể tạo ảnh phiếu');
                 const fileName = `phieu-dat-phong-${b?.bookingCode || 'verahouse'}.png`;
-                const blob = await new Promise(res => canvas.toBlob(res, 'image/png', 0.95));
+                const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
                 if (!blob) throw new Error('Lỗi xuất PNG');
+                lastVoucherImgBlob = blob;
+                lastVoucherImgFileName = fileName;
                 const file = new File([blob], fileName, { type: 'image/png' });
                 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
                 if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
-                        await navigator.share({ files: [file], title: `Phiếu đặt phòng ${b?.bookingCode || ''}` });
+                        await navigator.share({ files: [file], title: fileName });
                         showToast('Đã mở chia sẻ/lưu ảnh phiếu!', 'success');
                         return;
                     } catch (err) {
-                        if (err?.name === 'AbortError') return;
+                        if (err?.name === 'AbortError') {
+                            showToast('Đã hủy chia sẻ ảnh', 'info');
+                            return;
+                        }
                     }
                 }
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 4000);
-                showToast(`Đã lưu ảnh ${fileName}!`, 'success');
+                if (!isMobile) {
+                    triggerBlobDownload(blob, fileName);
+                    showToast(`Đã tải ảnh ${fileName}!`, 'success');
+                } else {
+                    const previewEl = document.getElementById('voucherImgPreviewEl');
+                    const overlay = document.getElementById('voucherImgPreviewOverlay');
+                    if (previewEl && overlay) {
+                        previewEl.src = URL.createObjectURL(blob);
+                        overlay.classList.add('open');
+                        showToast('Nhấn giữ ảnh để lưu vào Ảnh', 'info');
+                    } else {
+                        triggerBlobDownload(blob, fileName);
+                        showToast(`Đã lưu ảnh ${fileName}!`, 'success');
+                    }
+                }
             } catch (e) {
                 console.warn('Voucher IMG export error:', e);
                 showToast('Thiết bị chặn xuất ảnh trực tiếp, hãy dùng "Lưu PDF".', 'error');
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
             }
+        }
+        async function shareVoucherPreviewImage() {
+            if (!lastVoucherImgBlob) return;
+            const file = new File([lastVoucherImgBlob], lastVoucherImgFileName || 'voucher.png', { type: 'image/png' });
+            if (navigator.share) {
+                try { await navigator.share({ files: [file], title: lastVoucherImgFileName }); } catch (_) {}
+            }
+        }
+        function closeVoucherImgPreview() {
+            document.getElementById('voucherImgPreviewOverlay')?.classList.remove('open');
         }
         function copyCurrentVoucherSummary() {
             const b = bookings.find(i => i.id === activeVoucherBookingId);
